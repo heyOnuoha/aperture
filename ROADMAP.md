@@ -10,14 +10,14 @@ Bézier (`Canvas.tsx`, `lib/geometry.ts`) are not touched.
 **Routing:** studio moves to `/studio`; `/` becomes the landing page. The studio stays fully usable
 **anonymously** — auth only gates saving.
 
-## Phase 0 — Foundations  *(no credentials needed)*
+## Phase 0 — Foundations  *(no credentials needed)*  ✅ done
 - [x] `git init`; baseline commit; canvas controls fix as its own commit.
-- [ ] `CLAUDE.md` + this `ROADMAP.md`.
-- [ ] Theme system: `darkMode: "class"`, CSS-variable tokens for light + **purple-on-dark
+- [x] `CLAUDE.md` + this `ROADMAP.md`.
+- [x] Theme system: `darkMode: "class"`, CSS-variable tokens for light + **purple-on-dark
   (Duolingo-ish)**, Tailwind colors remapped to `var(--…)`.
-- [ ] Migrate hardcoded hex (Tailwind config + literal SVG fills in `Canvas.tsx`, `StudioHeader`,
+- [x] Migrate hardcoded hex (Tailwind config + literal SVG fills in `Canvas.tsx`, `StudioHeader`,
   `NodeCard`) to tokens. **Colors only — spring constants and `bezierPath`/`PORTS` untouched.**
-- [ ] Dark-mode switcher persisted via cookie (SSR reads it → no flash, no localStorage).
+- [x] Dark-mode switcher persisted via cookie (SSR reads it → no flash, no localStorage).
 
 ## Phase 1 — Landing + Export to Prompt  *(no credentials needed)*
 - Apollo/NASA landing at `/`: deep-space gradient, layered SVG starfield + grain, mission-patch
