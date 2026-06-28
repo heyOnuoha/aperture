@@ -2,6 +2,7 @@
 
 import { FC } from "react";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useDiagramStore } from "@/store/diagramStore";
 import { useStudioStore } from "@/store/studioStore";
 
@@ -12,9 +13,9 @@ interface IStudioHeaderProps {
 const ShutterMark: FC = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
     {[0, 60, 120, 180, 240, 300].map((d) => (
-      <path key={d} d="M12 12 L12 2 A10 10 0 0 1 20.66 7 Z" transform={`rotate(${d} 12 12)`} fill="#7c5cff" opacity={0.45 + (d / 360) * 0.5} />
+      <path key={d} d="M12 12 L12 2 A10 10 0 0 1 20.66 7 Z" transform={`rotate(${d} 12 12)`} fill="rgb(var(--accent))" opacity={0.45 + (d / 360) * 0.5} />
     ))}
-    <circle cx="12" cy="12" r="3" fill="#F7F5EF" />
+    <circle cx="12" cy="12" r="3" fill="rgb(var(--surface))" />
   </svg>
 );
 
@@ -33,19 +34,20 @@ export const StudioHeader: FC<IStudioHeaderProps> = ({ onBuildApp }) => {
       </div>
 
       <div className="flex items-center gap-2">
+        <ThemeToggle />
         <button
           onClick={onBuildApp}
           disabled={!count || appBuilding}
-          className={cn("rounded-[9px] bg-gradient-to-br from-[#8a5cff] to-[#6a3ad6] px-3.5 py-[7px] text-[12.5px] font-bold text-white hover:brightness-105", (!count || appBuilding) && "opacity-50")}
+          className={cn("rounded-[9px] bg-gradient-to-br from-accent to-accent-ink px-3.5 py-[7px] text-[12.5px] font-bold text-white hover:brightness-105", (!count || appBuilding) && "opacity-50")}
         >
           {appBuilding ? "⚙ Building…" : "⚡ Build app"}
         </button>
         {appCode && (
-          <button onClick={() => setAppView("preview")} className="rounded-[9px] border-[1.5px] border-accent bg-white px-3.5 py-[6px] text-[12.5px] font-bold text-ink hover:bg-paper-2">
+          <button onClick={() => setAppView("preview")} className="rounded-[9px] border-[1.5px] border-accent bg-card px-3.5 py-[6px] text-[12.5px] font-bold text-ink hover:bg-paper-2">
             ▶ Play
           </button>
         )}
-        <span className="rounded-[20px] border border-line bg-white px-2.5 py-[5px] font-mono text-[11px] text-ink-soft">
+        <span className="rounded-[20px] border border-line bg-card px-2.5 py-[5px] font-mono text-[11px] text-ink-soft">
           <span className="text-accent">✦</span> Sonnet 4.6
         </span>
       </div>

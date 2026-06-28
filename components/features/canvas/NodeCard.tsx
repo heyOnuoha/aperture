@@ -20,10 +20,10 @@ export const NodeCard = forwardRef<HTMLDivElement, INodeCardProps>(
         data-node
         onPointerDown={onPointerDown}
         onDoubleClick={onDoubleClick}
-        className="cursor-grab touch-none select-none rounded-[17px] border-2 bg-white px-3 py-[11px] font-sans"
+        className="cursor-grab touch-none select-none rounded-[17px] border-2 bg-card px-3 py-[11px] font-sans"
         style={{
           width: NODE_W,
-          borderColor: selected ? st.c : "#d9d2c2",
+          borderColor: selected ? st.c : "rgb(var(--line-3))",
           boxShadow: selected
             ? `0 4px 0 ${st.c}33, 0 6px 18px ${st.c}33`
             : "0 3px 0 rgba(60,50,20,.07), 0 4px 12px rgba(60,50,20,.06)",
@@ -48,7 +48,7 @@ export const NodeCard = forwardRef<HTMLDivElement, INodeCardProps>(
         ) : (
           <>
             {node.desc && (
-              <div className="mt-2 line-clamp-3 text-[11px] leading-snug text-[#7a746a]">{node.desc}</div>
+              <div className="mt-2 line-clamp-3 text-[11px] leading-snug text-muted">{node.desc}</div>
             )}
             {!!node.tags?.length && (
               <div className="mt-2.5 flex flex-wrap gap-1.5">

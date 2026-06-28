@@ -1,6 +1,10 @@
 import type { Config } from "tailwindcss";
 
+/** Map a CSS-variable channel token to a Tailwind color with alpha support. */
+const t = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 const config: Config = {
+  darkMode: "class",
   content: [
     "./app/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
@@ -8,19 +12,29 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        paper: "#F7F5EF",
-        "paper-2": "#F2EFE6",
-        surface: "#FBFAF5",
-        ink: "#2C2A26",
-        "ink-soft": "#4a463d",
-        muted: "#8a857a",
-        faint: "#9a9486",
-        line: "#E7E2D6",
-        "line-2": "#EAE5D8",
-        "line-3": "#d9d2c2",
-        edge: "#544e42",
-        accent: { DEFAULT: "#7c5cff", ink: "#6a4ee0", soft: "#ece8ff" },
-        danger: { DEFAULT: "#c0364f", soft: "#fdeef0", line: "#f0c9d2" },
+        paper: t("paper"),
+        "paper-2": t("paper-2"),
+        surface: t("surface"),
+        card: t("card"),
+        ink: t("ink"),
+        "ink-soft": t("ink-soft"),
+        muted: t("muted"),
+        faint: t("faint"),
+        line: t("line"),
+        "line-2": t("line-2"),
+        "line-3": t("line-3"),
+        edge: t("edge"),
+        dots: t("dots"),
+        accent: {
+          DEFAULT: t("accent"),
+          ink: t("accent-ink"),
+          soft: t("accent-soft"),
+        },
+        danger: {
+          DEFAULT: t("danger"),
+          soft: t("danger-soft"),
+          line: t("danger-line"),
+        },
       },
       fontFamily: {
         display: ["var(--font-display)", "system-ui", "sans-serif"],

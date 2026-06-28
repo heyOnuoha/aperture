@@ -19,7 +19,7 @@ export const NodeInspector: FC<{ node: IDiagramNode }> = ({ node }) => {
   const nameOf = (id: string) => nodes.find((n) => n.id === id)?.label ?? id;
   const ins = edges.filter((e) => e.to === node.id);
   const outs = edges.filter((e) => e.from === node.id);
-  const field = "w-full rounded-[9px] border border-line-3 bg-white px-2.5 py-2 text-[13px] text-ink outline-none focus:border-accent";
+  const field = "w-full rounded-[9px] border border-line-3 bg-card px-2.5 py-2 text-[13px] text-ink outline-none focus:border-accent";
 
   return (
     <>
@@ -41,7 +41,7 @@ export const NodeInspector: FC<{ node: IDiagramNode }> = ({ node }) => {
               <button
                 key={t}
                 onClick={() => updateNode(node.id, { type: t })}
-                className={cn("flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] capitalize", on ? "font-bold" : "border-line bg-white text-ink-soft hover:bg-paper-2")}
+                className={cn("flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] capitalize", on ? "font-bold" : "border-line bg-card text-ink-soft hover:bg-paper-2")}
                 style={on ? { borderColor: ts.c, background: ts.chip, color: ts.c } : undefined}
               >
                 <span style={{ color: ts.c }}>{ts.glyph}</span>
@@ -79,17 +79,17 @@ export const NodeInspector: FC<{ node: IDiagramNode }> = ({ node }) => {
         <Label>Connections</Label>
         {ins.length === 0 && outs.length === 0 && <div className="py-1 text-xs leading-snug text-faint">No connections yet. Drag from a port on the canvas.</div>}
         {ins.map((e, j) => (
-          <div key={"i" + j} className="flex items-center gap-2 border-b border-[#efe9da] py-1.5">
+          <div key={"i" + j} className="flex items-center gap-2 border-b border-line-2 py-1.5">
             <span className="font-bold text-faint">←</span>
             <span className="flex-1 text-[13px] text-ink-soft">{nameOf(e.from)}</span>
-            <button onClick={() => removeEdge(e.from, e.to)} className="text-xs text-[#c0b9a8] hover:text-danger">✕</button>
+            <button onClick={() => removeEdge(e.from, e.to)} className="text-xs text-muted hover:text-danger">✕</button>
           </div>
         ))}
         {outs.map((e, j) => (
-          <div key={"o" + j} className="flex items-center gap-2 border-b border-[#efe9da] py-1.5">
+          <div key={"o" + j} className="flex items-center gap-2 border-b border-line-2 py-1.5">
             <span className="font-bold text-accent">→</span>
             <span className="flex-1 text-[13px] text-ink-soft">{nameOf(e.to)}</span>
-            <button onClick={() => removeEdge(e.from, e.to)} className="text-xs text-[#c0b9a8] hover:text-danger">✕</button>
+            <button onClick={() => removeEdge(e.from, e.to)} className="text-xs text-muted hover:text-danger">✕</button>
           </div>
         ))}
 

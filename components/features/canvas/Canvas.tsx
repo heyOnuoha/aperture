@@ -230,7 +230,7 @@ export function Canvas({ onDetailChange }: ICanvasProps) {
       <svg width="100%" height="100%" className="block" style={{ touchAction: "none" }}>
         <defs>
           <pattern id="dots" width={GRID} height={GRID} patternUnits="userSpaceOnUse" patternTransform={`translate(${view.x} ${view.y}) scale(${view.z})`}>
-            <circle cx="1" cy="1" r="1.1" fill="#D8D3C7" />
+            <circle cx="1" cy="1" r="1.1" fill="rgb(var(--dots))" />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#dots)" />
@@ -247,12 +247,12 @@ export function Canvas({ onDetailChange }: ICanvasProps) {
             const ang = Math.atan2(-p2.ny, -p2.nx), ah = 11;
             return (
               <g key={i} opacity={hot ? 1 : selected ? 0.28 : 1}>
-                <path d={bezierPath(p1, p2, dx, dy)} fill="none" stroke={hot ? "#7c5cff" : "#544e42"} strokeWidth={hot ? 4.4 : 3.4} strokeLinecap="round" strokeLinejoin="round" />
+                <path d={bezierPath(p1, p2, dx, dy)} fill="none" stroke={hot ? "rgb(var(--accent))" : "rgb(var(--edge))"} strokeWidth={hot ? 4.4 : 3.4} strokeLinecap="round" strokeLinejoin="round" />
                 <g transform={`translate(${p2.x} ${p2.y}) rotate(${(ang * 180) / Math.PI})`}>
-                  <polygon points={`2,0 ${-ah},${-ah * 0.62} ${-ah},${ah * 0.62}`} fill={hot ? "#7c5cff" : "#544e42"} stroke={hot ? "#7c5cff" : "#544e42"} strokeWidth="2" strokeLinejoin="round" />
+                  <polygon points={`2,0 ${-ah},${-ah * 0.62} ${-ah},${ah * 0.62}`} fill={hot ? "rgb(var(--accent))" : "rgb(var(--edge))"} stroke={hot ? "rgb(var(--accent))" : "rgb(var(--edge))"} strokeWidth="2" strokeLinejoin="round" />
                 </g>
                 {e.label && (
-                  <text x={(p1.x + p2.x) / 2 + dx} y={(p1.y + p2.y) / 2 + dy - 8} textAnchor="middle" fontSize="11" fontWeight="600" fontFamily="var(--font-mono)" fill="#6a6356" stroke="#F7F5EF" strokeWidth="3" paintOrder="stroke">
+                  <text x={(p1.x + p2.x) / 2 + dx} y={(p1.y + p2.y) / 2 + dy - 8} textAnchor="middle" fontSize="11" fontWeight="600" fontFamily="var(--font-mono)" fill="rgb(var(--muted))" stroke="rgb(var(--paper))" strokeWidth="3" paintOrder="stroke">
                     {e.label}
                   </text>
                 )}
@@ -267,13 +267,13 @@ export function Canvas({ onDetailChange }: ICanvasProps) {
               : { x: de.x, y: de.y, nx: -drawPort.nx, ny: -drawPort.ny };
             return (
               <g>
-                <path d={bezierPath(drawPort, target)} fill="none" stroke="#7c5cff" strokeWidth="3.4" strokeLinecap="round" />
+                <path d={bezierPath(drawPort, target)} fill="none" stroke="rgb(var(--accent))" strokeWidth="3.4" strokeLinecap="round" />
                 {!ghostOnNode && ghostSnap && (
                   <g>
-                    <rect x={ghostSnap.x} y={ghostSnap.y} width={NODE_W} height={66} rx="16" fill="#ffffff99" stroke="#7c5cff" strokeWidth="2" strokeDasharray="6 5" />
-                    <circle cx={target.x} cy={target.y} r="12" fill="#7c5cff" />
+                    <rect x={ghostSnap.x} y={ghostSnap.y} width={NODE_W} height={66} rx="16" fill="rgb(var(--card) / 0.6)" stroke="rgb(var(--accent))" strokeWidth="2" strokeDasharray="6 5" />
+                    <circle cx={target.x} cy={target.y} r="12" fill="rgb(var(--accent))" />
                     <text x={target.x} y={target.y + 4} textAnchor="middle" fontSize="14" fill="#fff" fontWeight="700">+</text>
-                    <text x={target.x} y={target.y + 28} textAnchor="middle" fontSize="11" fill="#7c5cff" fontWeight="700" fontFamily="var(--font-mono)">Add</text>
+                    <text x={target.x} y={target.y + 28} textAnchor="middle" fontSize="11" fill="rgb(var(--accent))" fontWeight="700" fontFamily="var(--font-mono)">Add</text>
                   </g>
                 )}
               </g>
@@ -287,7 +287,7 @@ export function Canvas({ onDetailChange }: ICanvasProps) {
                 {SIDES.map((side) =>
                   usedHandles[`${n.id}:${side}`] ? (() => {
                     const lp = PORTS[side]({ x: 0, y: 0 }, H);
-                    return <circle key={"h" + side} cx={lp.x} cy={lp.y} r="6" fill="#544e42" stroke="#F7F5EF" strokeWidth="2" />;
+                    return <circle key={"h" + side} cx={lp.x} cy={lp.y} r="6" fill="rgb(var(--edge))" stroke="rgb(var(--paper))" strokeWidth="2" />;
                   })() : null
                 )}
                 <foreignObject x={-FO_PAD} y={-FO_PAD} width={NODE_W + FO_PAD * 2} height={H + FO_PAD * 2} style={{ overflow: "visible" }}>
@@ -304,7 +304,7 @@ export function Canvas({ onDetailChange }: ICanvasProps) {
                 {hov && !dragN.current && SIDES.map((side) => {
                   const lp = PORTS[side]({ x: 0, y: 0 }, H);
                   return (
-                    <circle key={side} data-port cx={lp.x} cy={lp.y} r="6.5" fill="#fff" stroke={st.c} strokeWidth="2.5" className="cursor-crosshair transition-[r] hover:[r:8.5]" onPointerDown={(e) => onPortDown(e, n.id, side)} />
+                    <circle key={side} data-port cx={lp.x} cy={lp.y} r="6.5" fill="rgb(var(--card))" stroke={st.c} strokeWidth="2.5" className="cursor-crosshair transition-[r] hover:[r:8.5]" onPointerDown={(e) => onPortDown(e, n.id, side)} />
                   );
                 })}
               </g>
@@ -324,7 +324,7 @@ export function Canvas({ onDetailChange }: ICanvasProps) {
             autoFocus
             defaultValue={n?.unconfigured ? "" : n?.label}
             placeholder="Name this component"
-            className="absolute rounded-[7px] border-[1.5px] border-accent bg-white px-[7px] py-[3px] font-display text-sm font-semibold text-ink outline-none shadow-[0_2px_10px_rgba(124,92,255,.2)]"
+            className="absolute rounded-[7px] border-[1.5px] border-accent bg-card px-[7px] py-[3px] font-display text-sm font-semibold text-ink outline-none shadow-[0_2px_10px_rgba(124,92,255,.2)]"
             style={{ left: sc.x, top: sc.y, width: 122 * view.z }}
             onBlur={(e) => commit(e.target.value)}
             onKeyDown={(e) => {
@@ -337,15 +337,15 @@ export function Canvas({ onDetailChange }: ICanvasProps) {
 
       {!nodes.length && (
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-          <div className="mb-2 text-[38px] text-[#cfc8b8]">◇</div>
-          <div className="font-semibold text-[#5b564c]">Your diagram renders here</div>
+          <div className="mb-2 text-[38px] text-line-3">◇</div>
+          <div className="font-semibold text-ink-soft">Your diagram renders here</div>
           <div className="mt-1 text-[13px] text-faint">Describe a system, or drag a node&apos;s port to add components by hand</div>
         </div>
       )}
 
       {/* bottom toolbar */}
       {!!nodes.length && (
-        <div data-ui className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-[13px] border border-line bg-white p-[5px] shadow-[0_4px_18px_rgba(60,50,20,.08)]">
+        <div data-ui className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-[13px] border border-line bg-card p-[5px] shadow-[0_4px_18px_rgba(60,50,20,.08)]">
           <div className="flex gap-0.5">
             {(["Full", "High level"] as const).map((d) => (
               <button
@@ -365,7 +365,7 @@ export function Canvas({ onDetailChange }: ICanvasProps) {
       )}
 
       {/* zoom */}
-      <div data-ui className="absolute bottom-4 right-3.5 flex flex-col gap-1 rounded-[11px] border border-line bg-white p-1 shadow-[0_4px_18px_rgba(60,50,20,.08)]">
+      <div data-ui className="absolute bottom-4 right-3.5 flex flex-col gap-1 rounded-[11px] border border-line bg-card p-1 shadow-[0_4px_18px_rgba(60,50,20,.08)]">
         <button onClick={() => setView((v) => ({ ...v, z: Math.min(v.z * 1.15, 2.2) }))} className="h-[30px] w-[30px] rounded-[7px] text-base text-ink hover:bg-paper-2">+</button>
         <button onClick={fit} className="h-[30px] w-[30px] rounded-[7px] text-base text-ink hover:bg-paper-2">⤢</button>
         <button onClick={() => setView((v) => ({ ...v, z: Math.max(v.z * 0.87, 0.35) }))} className="h-[30px] w-[30px] rounded-[7px] text-base text-ink hover:bg-paper-2">−</button>

@@ -2,11 +2,59 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Theme tokens as RGB channels so Tailwind `<alpha-value>` modifiers work
+   (e.g. bg-card/50). Light is the default; `.dark` on <html> flips them. */
+:root {
+  --paper: 247 245 239;
+  --paper-2: 242 239 230;
+  --surface: 251 250 245;
+  --card: 255 255 255;
+  --ink: 44 42 38;
+  --ink-soft: 74 70 61;
+  --muted: 138 133 122;
+  --faint: 154 148 134;
+  --line: 231 226 214;
+  --line-2: 234 229 216;
+  --line-3: 217 210 194;
+  --edge: 84 78 66;
+  --dots: 216 211 199;
+  --accent: 124 92 255;
+  --accent-ink: 106 78 224;
+  --accent-soft: 236 232 255;
+  --danger: 192 54 79;
+  --danger-soft: 253 238 240;
+  --danger-line: 240 201 210;
+  color-scheme: light;
+}
+
+.dark {
+  --paper: 13 10 24;
+  --paper-2: 10 8 20;
+  --surface: 21 17 42;
+  --card: 27 21 48;
+  --ink: 236 233 248;
+  --ink-soft: 184 176 212;
+  --muted: 138 131 166;
+  --faint: 107 101 137;
+  --line: 42 35 72;
+  --line-2: 47 39 80;
+  --line-3: 58 49 96;
+  --edge: 155 147 196;
+  --dots: 36 29 64;
+  --accent: 139 109 255;
+  --accent-ink: 167 139 250;
+  --accent-soft: 36 26 69;
+  --danger: 240 106 130;
+  --danger-soft: 58 24 34;
+  --danger-line: 90 37 53;
+  color-scheme: dark;
+}
+
 html,
 body {
   height: 100%;
   margin: 0;
-  background: #f2efe6;
+  background: rgb(var(--paper-2));
 }
 
 ::-webkit-scrollbar {
@@ -14,7 +62,7 @@ body {
   height: 9px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #ddd6c6;
+  background: rgb(var(--line-3));
   border-radius: 6px;
 }
 ::-webkit-scrollbar-track {

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { THEME_COOKIE } from "@/interfaces/theme.interface";
 import { QueryProvider } from "@/providers/QueryProvider";
 import "./globals.css";
 
@@ -16,8 +18,9 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const dark = cookies().get(THEME_COOKIE)?.value === "dark" ? "dark" : "";
   return (
-    <html lang="en" className={`${sans.variable} ${display.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${display.variable} ${mono.variable} ${dark}`}>
       <body>
         <QueryProvider>{children}</QueryProvider>
       </body>

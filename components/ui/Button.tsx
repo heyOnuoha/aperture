@@ -9,9 +9,9 @@ interface IButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-ink text-white hover:brightness-110",
-  accent: "text-white bg-gradient-to-br from-[#8a5cff] to-[#6a3ad6] hover:brightness-105",
+  accent: "text-white bg-gradient-to-br from-accent to-accent-ink hover:brightness-105",
   ghost: "bg-transparent text-ink-soft hover:bg-paper-2",
-  outline: "bg-white text-ink border border-line-3 hover:bg-paper-2",
+  outline: "bg-card text-ink border border-line-3 hover:bg-paper-2",
   danger: "bg-danger-soft text-danger border border-danger-line hover:brightness-95",
 };
 

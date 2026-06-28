@@ -29,11 +29,11 @@ export const CoveragePanel: FC = () => {
             <span
               key={c.key}
               title={designMap?.[c.key] || "Not yet covered"}
-              className={cn("inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-[11.5px] font-medium", on ? "border-[#cdbff5] bg-[#f4f0ff] text-[#5b3fd0]" : "border-line bg-white text-muted")}
+              className={cn("inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-[11.5px] font-medium", on ? "border-accent/40 bg-accent-soft text-accent-ink" : "border-line bg-card text-muted")}
             >
               <span>{c.icon}</span>
               {c.label}
-              {view === "Maturity" ? (on ? <span className="text-accent">✓</span> : null) : <span className="font-mono text-[9px] text-[#b3ada0]">{i + 1}</span>}
+              {view === "Maturity" ? (on ? <span className="text-accent">✓</span> : null) : <span className="font-mono text-[9px] text-muted">{i + 1}</span>}
             </span>
           );
         })}
@@ -43,7 +43,7 @@ export const CoveragePanel: FC = () => {
         {!designMap && <div className="p-0.5 text-[13px] leading-relaxed text-faint">As the agent designs, it tracks the system across these dimensions here. Click any node to edit its settings.</div>}
         {designMap &&
           MAP_KEYS.map(([k, label], i) => (
-            <div key={k} className="animate-rise rounded-xl border border-line-2 bg-white px-3.5 py-[11px]">
+            <div key={k} className="animate-rise rounded-xl border border-line-2 bg-card px-3.5 py-[11px]">
               <div className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.07em] text-faint">{String(i + 1).padStart(2, "0")} · {label}</div>
               <div className="text-[13px] leading-snug text-ink-soft">{designMap[k] || "—"}</div>
             </div>
