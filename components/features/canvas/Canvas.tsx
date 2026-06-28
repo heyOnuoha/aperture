@@ -163,7 +163,7 @@ export function Canvas({ onDetailChange }: ICanvasProps) {
   };
   const onBgDown = (e: RPointerEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
-    if (target.closest("[data-node]") || target.closest("[data-port]")) return;
+    if (target.closest("[data-node]") || target.closest("[data-port]") || target.closest("[data-ui]")) return;
     setSelected(null); setEditing(null);
     pan.current = { sx: e.clientX, sy: e.clientY, ox: view.x, oy: view.y };
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -320,6 +320,7 @@ export function Canvas({ onDetailChange }: ICanvasProps) {
         const commit = (val: string) => { updateNode(editing, { label: val || n?.label || "Node" }); setEditing(null); };
         return (
           <input
+            data-ui
             autoFocus
             defaultValue={n?.unconfigured ? "" : n?.label}
             placeholder="Name this component"
@@ -344,7 +345,7 @@ export function Canvas({ onDetailChange }: ICanvasProps) {
 
       {/* bottom toolbar */}
       {!!nodes.length && (
-        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-[13px] border border-line bg-white p-[5px] shadow-[0_4px_18px_rgba(60,50,20,.08)]">
+        <div data-ui className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-[13px] border border-line bg-white p-[5px] shadow-[0_4px_18px_rgba(60,50,20,.08)]">
           <div className="flex gap-0.5">
             {(["Full", "High level"] as const).map((d) => (
               <button
@@ -364,7 +365,7 @@ export function Canvas({ onDetailChange }: ICanvasProps) {
       )}
 
       {/* zoom */}
-      <div className="absolute bottom-4 right-3.5 flex flex-col gap-1 rounded-[11px] border border-line bg-white p-1 shadow-[0_4px_18px_rgba(60,50,20,.08)]">
+      <div data-ui className="absolute bottom-4 right-3.5 flex flex-col gap-1 rounded-[11px] border border-line bg-white p-1 shadow-[0_4px_18px_rgba(60,50,20,.08)]">
         <button onClick={() => setView((v) => ({ ...v, z: Math.min(v.z * 1.15, 2.2) }))} className="h-[30px] w-[30px] rounded-[7px] text-base text-ink hover:bg-paper-2">+</button>
         <button onClick={fit} className="h-[30px] w-[30px] rounded-[7px] text-base text-ink hover:bg-paper-2">⤢</button>
         <button onClick={() => setView((v) => ({ ...v, z: Math.max(v.z * 0.87, 0.35) }))} className="h-[30px] w-[30px] rounded-[7px] text-base text-ink hover:bg-paper-2">−</button>
