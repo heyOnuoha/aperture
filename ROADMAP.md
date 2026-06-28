@@ -37,6 +37,10 @@ Bézier (`Canvas.tsx`, `lib/geometry.ts`) are not touched.
 - Save / "My diagrams" list; load back into `diagramStore`.
 - Profile page (username, generated emblem, the user's diagrams).
 
-## Phase 4 — Explore + Share
+## Phase 4 — Explore, Share + Live collaboration
 - Public designs feed (explore); "make public" toggle.
 - Read-only share links + embeddable view. (Likes/forks optional, kept simple.)
+- **Live collaborative editing:** when a design is shared, others can join and edit
+  it together in real time (Supabase Realtime — presence + broadcast/CRDT-style merge
+  on the diagram store). The hero already previews this (ghost cursors). Decide on a
+  conflict model (last-write-wins per node vs. CRDT) when we get here.
