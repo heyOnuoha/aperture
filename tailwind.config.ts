@@ -38,16 +38,21 @@ const config: Config = {
       },
       fontFamily: {
         display: ["var(--font-display)", "system-ui", "sans-serif"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "monospace"],
       },
       keyframes: {
         rise: { from: { opacity: "0", transform: "translateY(6px)" } },
         blink: { "0%,100%": { opacity: "0.3" }, "50%": { opacity: "1" } },
+        flow: { to: { strokeDashoffset: "-24" } },
+        popIn: { "0%": { opacity: "0", transform: "scale(.8)" }, "100%": { opacity: "1", transform: "scale(1)" } },
       },
       animation: {
         rise: "rise .35s ease backwards",
         blink: "blink 1s infinite",
+        flow: "flow .8s linear infinite",
+        popIn: "popIn .5s cubic-bezier(.2,.8,.2,1) backwards",
       },
     },
   },

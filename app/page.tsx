@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Studio } from "@/components/features/studio/Studio";
+import { LandingPage } from "@/components/features/landing/LandingPage";
 
 export const metadata: Metadata = {
-  title: "Studio",
-  description: "Design architecture diagrams with an AI agent, then build a runnable prototype.",
+  title: "Aperture — architecture, by conversation",
+  description:
+    "Describe a system in plain language; the Design Agent lays out the architecture, tracks a live design map, and builds a runnable prototype.",
 };
 
 export default function HomePage() {
-  return <Studio />;
+  return <LandingPage />;
 }
