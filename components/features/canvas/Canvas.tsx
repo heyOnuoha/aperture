@@ -22,9 +22,10 @@ import { NodeCard } from "./NodeCard";
 
 interface ICanvasProps {
   onDetailChange: (text: string, tag: string) => void;
+  onExportPrompt: () => void;
 }
 
-export function Canvas({ onDetailChange }: ICanvasProps) {
+export function Canvas({ onDetailChange, onExportPrompt }: ICanvasProps) {
   const { nodes, edges, pos, hOf, dir } = useNodeGeometry();
   const { view, detail, setView, setDir, setDetail } = useViewStore();
   const selected = useDiagramStore((s) => s.selected);
@@ -361,6 +362,7 @@ export function Canvas({ onDetailChange }: ICanvasProps) {
           <button title="Flip direction" onClick={flipDir} className="rounded-[9px] px-[11px] py-[7px] text-[13px] font-semibold text-ink-soft hover:text-ink">{dir === "LR" ? "↔" : "↕"}</button>
           <button title="Tidy up layout" onClick={tidy} className="rounded-[9px] px-[11px] py-[7px] text-[13px] font-semibold text-ink-soft hover:text-ink">✦ Tidy</button>
           <button title="Export SVG" onClick={exportSVG} className="rounded-[9px] px-[11px] py-[7px] text-[13px] font-semibold text-ink-soft hover:text-ink">↓ SVG</button>
+          <button title="Export to Prompt" onClick={onExportPrompt} className="rounded-[9px] px-[11px] py-[7px] text-[13px] font-semibold text-ink-soft hover:text-ink">⤴ Prompt</button>
         </div>
       )}
 
