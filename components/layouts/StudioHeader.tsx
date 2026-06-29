@@ -1,10 +1,12 @@
 "use client";
 
 import { FC } from "react";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { AuthButton } from "@/components/features/auth/AuthButton";
 import { SaveButton } from "@/components/features/diagrams/SaveButton";
+import { ShareButton } from "@/components/features/diagrams/ShareButton";
 import { useDiagramStore } from "@/store/diagramStore";
 import { useStudioStore } from "@/store/studioStore";
 
@@ -33,9 +35,13 @@ export const StudioHeader: FC<IStudioHeaderProps> = ({ onBuildApp }) => {
           <div className="font-display text-[17px] font-bold tracking-tight">Aperture</div>
           <div className="font-mono text-[10.5px] text-faint">{count}/50 components</div>
         </div>
+        <Link href="/explore" className="ml-2 rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-ink-soft hover:text-ink">
+          Explore
+        </Link>
       </div>
 
       <div className="flex items-center gap-2">
+        <ShareButton />
         <SaveButton />
         <ThemeToggle />
         <button

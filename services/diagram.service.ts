@@ -41,6 +41,20 @@ class DiagramService {
     return (data ?? []).map((r) => ({ id: r.id, title: r.title, isPublic: r.is_public, shareId: r.share_id, updatedAt: r.updated_at }));
   }
 
+  /** Public diagrams across all users, newest first (for the Explore feed). */
+  async listPublic(limit = 60): Promise<IDiagramListItem[]> {
+    const supabase = createClient();
+    if (!supabase) return [];
+    const { data, error } = await supabase
+      .from("diagrams")
+      .select("id, title, is_public, share_id, updated_at")
+      .eq("is_public", true)
+      .order("updated_at", { ascending: false })
+      .limit(limit);
+    if (error) throw error;
+    return (data ?? []).map((r) => ({ id: r.id, title: r.title, isPublic: r.is_public, shareId: r.share_id, updatedAt: r.updated_at }));
+  }
+
   async get(id: string): Promise<IDiagramRecord> {
     const supabase = createClient();
     if (!supabase) throw notConfigured();

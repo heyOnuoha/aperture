@@ -24,6 +24,8 @@ interface IDiagramActions {
   loadDiagram: (diagram: IDiagram, overrides: Record<string, IPoint>, id: string, title: string) => void;
   /** Track the saved-row identity after a save. */
   setSaved: (id: string, title: string) => void;
+  /** Apply a collaborator's snapshot without disturbing local selection/identity. */
+  applyRemote: (diagram: IDiagram, overrides: Record<string, IPoint>) => void;
   updateNode: (id: string, patch: Partial<IDiagramNode>) => void;
   deleteNode: (id: string) => void;
   addManualNode: (at: IPoint, fromId: string) => string;
@@ -58,6 +60,8 @@ export const useDiagramStore = create<IDiagramState & IDiagramActions>((set) => 
     set({ diagram, overrides, heights: {}, selected: null, currentId: id, title }),
 
   setSaved: (currentId, title) => set({ currentId, title }),
+
+  applyRemote: (diagram, overrides) => set({ diagram, overrides }),
 
   updateNode: (id, patch) =>
     set((s) =>

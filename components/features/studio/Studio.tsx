@@ -7,6 +7,7 @@ import { StudioHeader } from "@/components/layouts/StudioHeader";
 import { AgentPanel } from "@/components/features/agent/AgentPanel";
 import { Canvas } from "@/components/features/canvas/Canvas";
 import { AppPreview } from "@/components/features/preview/AppPreview";
+import { CollabLayer } from "@/components/features/studio/CollabLayer";
 import { RightPanel } from "@/components/features/studio/RightPanel";
 import { ExportPromptModal } from "@/components/modals/ExportPromptModal";
 import { useDiagramStore } from "@/store/diagramStore";
@@ -26,6 +27,7 @@ export const Studio: FC = () => {
         <AgentPanel onAsk={ask} />
         <main className="relative min-w-0 flex-1 bg-paper">
           <Canvas onDetailChange={(text, tag) => ask(text, tag)} onExportPrompt={exportPrompt} />
+          <CollabLayer />
           <AppPreview onRebuild={buildApp} />
         </main>
         <RightPanel />
