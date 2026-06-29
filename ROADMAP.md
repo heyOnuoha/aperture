@@ -25,7 +25,7 @@ Bézier (`Canvas.tsx`, `lib/geometry.ts`) are not touched.
 - `lib/exportPrompt.ts` (pure) → current diagram serialized to a copy-paste LLM prompt; button +
   copy modal in the studio.
 
-## Phase 2 — Supabase + Auth  *(needs Supabase project)*
+## Phase 2 — Supabase + Auth  ✅ scaffold done — add keys to `.env.local` to activate
 - `@supabase/ssr`: server + browser clients, `middleware.ts` session refresh, env vars
   (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`).
 - Email + password login/signup (Google OAuth a later add). Auth optional; anonymous studio access

@@ -3,6 +3,7 @@
 import { FC } from "react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { AuthButton } from "@/components/features/auth/AuthButton";
 import { useDiagramStore } from "@/store/diagramStore";
 import { useStudioStore } from "@/store/studioStore";
 
@@ -50,6 +51,7 @@ export const StudioHeader: FC<IStudioHeaderProps> = ({ onBuildApp }) => {
         <span className="rounded-[20px] border border-line bg-card px-2.5 py-[5px] font-mono text-[11px] text-ink-soft">
           <span className="text-accent">✦</span> Sonnet 4.6
         </span>
+        <AuthButton />
       </div>
     </header>
   );
