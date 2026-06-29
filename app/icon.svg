@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <rect width="100" height="100" rx="22" fill="#7c5cff"/>
+  <g transform="translate(50 50) scale(0.78) translate(-50 -50)">
+    <!-- outer faceted ring -->
+    <polygon points="50,4 89.84,27 69,50" fill="#111111"/>
+    <polygon points="50,4 69,50 59.5,33.55" fill="#d6d6d6"/>
+    <polygon points="89.84,27 89.84,73 59.5,66.45" fill="#3a3a3a"/>
+    <polygon points="89.84,27 59.5,66.45 69,50" fill="#9a9a9a"/>
+    <polygon points="89.84,73 50,96 40.5,66.45" fill="#5c5c5c"/>
+    <polygon points="89.84,73 40.5,66.45 59.5,66.45" fill="#bfbfbf"/>
+    <polygon points="50,96 10.16,73 31,50" fill="#1f1f1f"/>
+    <polygon points="50,96 31,50 40.5,66.45" fill="#828282"/>
+    <polygon points="10.16,73 10.16,27 40.5,33.55" fill="#4a4a4a"/>
+    <polygon points="10.16,73 40.5,33.55 31,50" fill="#cfcfcf"/>
+    <polygon points="10.16,27 50,4 59.5,33.55" fill="#2b2b2b"/>
+    <polygon points="10.16,27 59.5,33.55 40.5,33.55" fill="#8e8e8e"/>
+    <!-- aperture opening -->
+    <polygon points="59.5,33.55 69,50 59.5,66.45 40.5,66.45 31,50 40.5,33.55" fill="#0a0a0a"/>
+    <polygon points="55.23,40.95 60.45,50 55.23,59.05 44.78,59.05 39.55,50 44.78,40.95" fill="#f4f4f4"/>
+  </g>
+</svg>
