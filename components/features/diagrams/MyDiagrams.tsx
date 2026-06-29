@@ -43,7 +43,17 @@ export const MyDiagrams: FC = () => {
     );
 
   if (list.isLoading) return <p className="text-[13px] text-muted">Loading your designs…</p>;
-  if (list.error) return <p className="text-[13px] text-danger">Couldn&apos;t load your designs.</p>;
+  if (list.error)
+    return (
+      <div className="rounded-xl border border-danger-line bg-danger-soft p-4 text-[13px]">
+        <p className="font-semibold text-danger">Couldn&apos;t load your designs.</p>
+        <p className="mt-1 font-mono text-[11.5px] text-ink-soft">{(list.error as Error)?.message}</p>
+        <p className="mt-2 text-ink-soft">
+          First run? Create the <span className="font-mono">diagrams</span> table + RLS in Supabase — see{" "}
+          <span className="font-mono">supabase/SETUP.md</span>.
+        </p>
+      </div>
+    );
   if (!list.data?.length)
     return (
       <p className="text-[14px] text-ink-soft">

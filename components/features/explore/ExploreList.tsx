@@ -12,7 +12,14 @@ export const ExploreList: FC = () => {
   useRealtimeDiagrams([["explore"]]);
 
   if (q.isLoading) return <p className="text-[13px] text-muted">Loading…</p>;
-  if (q.error) return <p className="text-[13px] text-danger">Couldn&apos;t load the feed.</p>;
+  if (q.error)
+    return (
+      <div className="rounded-xl border border-danger-line bg-danger-soft p-4 text-[13px]">
+        <p className="font-semibold text-danger">Couldn&apos;t load the feed.</p>
+        <p className="mt-1 font-mono text-[11.5px] text-ink-soft">{(q.error as Error)?.message}</p>
+        <p className="mt-2 text-ink-soft">Create the <span className="font-mono">diagrams</span> table — see <span className="font-mono">supabase/SETUP.md</span>.</p>
+      </div>
+    );
   if (!q.data?.length) return <p className="text-[14px] text-ink-soft">No public designs yet. Be the first — share one from the studio.</p>;
 
   return (
