@@ -20,6 +20,7 @@ import { useNodeGeometry } from "@/hooks/useNodeGeometry";
 import { useDiagramStore } from "@/store/diagramStore";
 import { useViewStore } from "@/store/viewStore";
 import { NodeCard } from "./NodeCard";
+import { NodeIcon } from "./NodeIcon";
 
 interface ICanvasProps {
   onDetailChange: (text: string, tag: string) => void;
@@ -30,10 +31,11 @@ export function Canvas({ onDetailChange, onExportPrompt }: ICanvasProps) {
   const { nodes, edges, pos, hOf, dir } = useNodeGeometry();
   const { view, detail, setView, setDir, setDetail } = useViewStore();
   const selected = useDiagramStore((s) => s.selected);
-  const { setSelected, setOverride, clearOverrides, addManualNode, createNode, addEdge, updateNode, setHeights } =
+  const { setSelected, setOverride, clearOverrides, addManualNode, createNode, addEdge, removeEdge, updateNode, setHeights } =
     useDiagramStore();
 
   const [hover, setHover] = useState<string | null>(null);
+  const [hoverEdge, setHoverEdge] = useState<number | null>(null);
   const [drawing, setDrawing] = useState<IDrawingState | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [, setTick] = useState(0);
@@ -252,18 +254,32 @@ export function Canvas({ onDetailChange, onExportPrompt }: ICanvasProps) {
             const p1 = PORTS[s1](a, ha), p2 = PORTS[s2](b, hb);
             const gx = (p1.x + p2.x) / 2, gy = (p1.y + p2.y) / 2, s = springs.current[ekey(e, i)];
             const dx = s ? s.x - gx : 0, dy = s ? s.y - gy : 0;
-            const hot = !!selected && (e.from === selected || e.to === selected);
+            const hov = hoverEdge === i;
+            const hot = hov || (!!selected && (e.from === selected || e.to === selected));
             const ang = Math.atan2(-p2.ny, -p2.nx), ah = 11;
+            const d = bezierPath(p1, p2, dx, dy);
+            const mx = gx + dx, my = gy + dy;
             return (
               <g key={i} opacity={hot ? 1 : selected ? 0.28 : 1}>
-                <path d={bezierPath(p1, p2, dx, dy)} fill="none" stroke={hot ? "rgb(var(--accent))" : "rgb(var(--edge))"} strokeWidth={hot ? 4.4 : 3.4} strokeLinecap="round" strokeLinejoin="round" />
+                <path d={d} fill="none" stroke={hov ? "rgb(var(--danger))" : hot ? "rgb(var(--accent))" : "rgb(var(--edge))"} strokeWidth={hot ? 4.4 : 3.4} strokeLinecap="round" strokeLinejoin="round" />
+                {/* fat invisible hit area so the wire is easy to hover */}
+                <path d={d} fill="none" stroke="transparent" strokeWidth={18} className="cursor-pointer" style={{ pointerEvents: "stroke" }}
+                  onPointerEnter={() => setHoverEdge(i)} onPointerLeave={() => setHoverEdge((h) => (h === i ? null : h))} />
                 <g transform={`translate(${p2.x} ${p2.y}) rotate(${(ang * 180) / Math.PI})`}>
                   <polygon points={`2,0 ${-ah},${-ah * 0.62} ${-ah},${ah * 0.62}`} fill={hot ? "rgb(var(--accent))" : "rgb(var(--edge))"} stroke={hot ? "rgb(var(--accent))" : "rgb(var(--edge))"} strokeWidth="2" strokeLinejoin="round" />
                 </g>
-                {e.label && (
+                {e.label && !hov && (
                   <text x={(p1.x + p2.x) / 2 + dx} y={(p1.y + p2.y) / 2 + dy - 8} textAnchor="middle" fontSize="11" fontWeight="600" fontFamily="var(--font-mono)" fill="rgb(var(--muted))" stroke="rgb(var(--paper))" strokeWidth="3" paintOrder="stroke">
                     {e.label}
                   </text>
+                )}
+                {hov && (
+                  <g transform={`translate(${mx} ${my})`} className="cursor-pointer"
+                    onPointerEnter={() => setHoverEdge(i)}
+                    onPointerDown={(ev) => { ev.stopPropagation(); removeEdge(e.from, e.to); setHoverEdge(null); }}>
+                    <circle r="11" fill="rgb(var(--danger))" stroke="rgb(var(--paper))" strokeWidth="2.5" />
+                    <text x="0" y="0" textAnchor="middle" dominantBaseline="central" fontSize="13" fontWeight="700" fill="#fff">✕</text>
+                  </g>
                 )}
               </g>
             );
@@ -362,10 +378,10 @@ export function Canvas({ onDetailChange, onExportPrompt }: ICanvasProps) {
               key={t}
               title={`Add ${t}`}
               onClick={() => addShape(t)}
-              className="flex h-8 w-8 items-center justify-center rounded-[9px] text-[15px] transition hover:scale-110"
+              className="flex h-8 w-8 items-center justify-center rounded-[9px] transition hover:scale-110"
               style={{ background: st.chip, color: st.c }}
             >
-              {st.glyph}
+              <NodeIcon type={t} size={16} />
             </button>
           );
         })}
