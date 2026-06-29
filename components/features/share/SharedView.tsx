@@ -5,19 +5,24 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { diagramService } from "@/services/diagram.service";
+import { authorName, profileService } from "@/services/profile.service";
 import { useRealtimeDiagrams } from "@/hooks/useRealtimeDiagrams";
 import { useDiagramStore } from "@/store/diagramStore";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { Avatar } from "@/components/ui/Avatar";
 import { LowPolyLogo } from "@/components/features/landing/LowPolyLogo";
 import { ReadOnlyCanvas } from "./ReadOnlyCanvas";
 
-/** Read-only view of a published / shared design. View, then clone (remix) it
- *  into your own studio. Live co-editing lives on the separate /live route. */
+/** Community detail page: view a published / shared design, then clone (remix). */
 export const SharedView: FC<{ shareId: string }> = ({ shareId }) => {
   const router = useRouter();
   const loadDiagram = useDiagramStore((s) => s.loadDiagram);
   const q = useQuery({ queryKey: ["share", shareId], queryFn: () => diagramService.getByShareId(shareId) });
   useRealtimeDiagrams([["share", shareId]]);
+
+  const owner = q.data?.owner;
+  const authors = useQuery({ queryKey: ["authors", owner], queryFn: () => profileService.getAuthors([owner!]), enabled: !!owner });
+  const name = authorName(owner ? authors.data?.[owner] : null);
 
   const clone = () => {
     if (!q.data) return;
@@ -25,33 +30,64 @@ export const SharedView: FC<{ shareId: string }> = ({ shareId }) => {
     router.push("/studio");
   };
 
+  const tags = q.data ? [...new Set(q.data.data.diagram.nodes.map((n) => n.type))] : [];
+
   return (
-    <div className="flex min-h-screen flex-col bg-paper-2 text-ink">
+    <div className="min-h-screen bg-paper-2 text-ink">
       <header className="flex items-center justify-between border-b border-line bg-surface px-5 py-3">
-        <Link href="/" className="flex items-center gap-2">
-          <LowPolyLogo size={24} />
-          <span className="font-display text-[15px] font-bold tracking-tight">Aperture</span>
+        <Link href="/explore" className="flex items-center gap-2 text-ink-soft hover:text-ink">
+          <LowPolyLogo size={22} />
+          <span className="font-display text-[14px] font-bold tracking-tight">Explore</span>
         </Link>
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <button onClick={clone} disabled={!q.data} className="rounded-full bg-ink px-4 py-2 text-[13px] font-bold text-paper-2 hover:brightness-110 disabled:opacity-50">
-            Clone to Studio
+          <button onClick={clone} disabled={!q.data} className="rounded-full bg-ink px-5 py-2 text-[13px] font-bold text-paper-2 hover:brightness-110 disabled:opacity-50">
+            ⎘ Remix
           </button>
         </div>
       </header>
 
-      <main className="relative min-h-0 flex-1">
-        {q.isLoading && <div className="absolute inset-0 grid place-items-center text-[13px] text-muted">Loading…</div>}
-        {q.error && <div className="absolute inset-0 grid place-items-center text-[13px] text-danger">This design isn&apos;t available (it may be private).</div>}
+      <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
+        {q.isLoading && <p className="text-[13px] text-muted">Loading…</p>}
+        {q.error && <p className="text-[13px] text-danger">This design isn&apos;t available (it may be private).</p>}
         {q.data && (
           <>
-            <div className="absolute left-5 top-4 z-10 rounded-full border border-line bg-card px-3.5 py-1.5 font-display text-[13px] font-semibold text-ink shadow-sm">
-              {q.data.title}
+            <div className="mb-3 flex items-center gap-2.5">
+              <Avatar name={name} size={30} />
+              <span className="text-[13.5px] font-semibold text-ink">{name}</span>
+              <span className="font-mono text-[11.5px] text-faint">· {new Date(q.data.updatedAt).toLocaleDateString()}</span>
             </div>
-            <ReadOnlyCanvas diagram={q.data.data.diagram} overrides={q.data.data.overrides} className="h-full w-full bg-paper" />
+            <h1 className="font-serif text-4xl font-semibold tracking-tight">{q.data.title}</h1>
+
+            <div className="mt-6 h-[58vh] overflow-hidden rounded-2xl border border-line bg-paper shadow-[0_20px_60px_-30px_rgba(40,30,80,.4)]">
+              <ReadOnlyCanvas diagram={q.data.data.diagram} overrides={q.data.data.overrides} className="h-full w-full" />
+            </div>
+
+            <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_260px]">
+              <div>
+                <h2 className="font-display text-[15px] font-bold text-ink">About</h2>
+                <p className="mt-2 whitespace-pre-line text-[14px] leading-relaxed text-ink-soft">
+                  {q.data.data.diagram.summary || "No description provided."}
+                </p>
+              </div>
+              <aside>
+                <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Components</div>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {tags.map((t) => (
+                    <span key={t} className="rounded-full border border-line bg-card px-2.5 py-1 font-mono text-[11px] text-ink-soft">#{t}</span>
+                  ))}
+                </div>
+                <div className="mt-5 font-mono text-[11px] text-faint">
+                  {q.data.data.diagram.nodes.length} components · {q.data.data.diagram.edges.length} connections
+                </div>
+                <button onClick={clone} className="mt-5 w-full rounded-full bg-gradient-to-br from-accent to-accent-ink px-5 py-2.5 text-[13px] font-bold text-white hover:brightness-110">
+                  Remix into Studio
+                </button>
+              </aside>
+            </div>
           </>
         )}
-      </main>
+      </div>
     </div>
   );
 };

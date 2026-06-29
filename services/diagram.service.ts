@@ -43,18 +43,18 @@ class DiagramService {
     return (data ?? []).map((r) => ({ id: r.id, title: r.title, isPublic: r.is_public, isPublished: r.is_published, shareId: r.share_id, updatedAt: r.updated_at }));
   }
 
-  /** Designs explicitly published to the Explore feed, newest first. */
-  async listPublished(limit = 60): Promise<IDiagramListItem[]> {
+  /** Designs published to the Explore feed (full records, for live thumbnails). */
+  async listPublished(limit = 60): Promise<IDiagramRecord[]> {
     const supabase = createClient();
     if (!supabase) return [];
     const { data, error } = await supabase
       .from("diagrams")
-      .select("id, title, is_public, is_published, share_id, updated_at")
+      .select("*")
       .eq("is_published", true)
       .order("updated_at", { ascending: false })
       .limit(limit);
     if (error) throw error;
-    return (data ?? []).map((r) => ({ id: r.id, title: r.title, isPublic: r.is_public, isPublished: r.is_published, shareId: r.share_id, updatedAt: r.updated_at }));
+    return (data ?? []).map((r) => toRecord(r as IRow));
   }
 
   async get(id: string): Promise<IDiagramRecord> {

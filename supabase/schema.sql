@@ -123,3 +123,27 @@ grant execute on function public.admin_add_credits(uuid, int) to authenticated;
 insert into public.profiles (id, is_admin)
 select id, true from auth.users where email = 'favouronu@gmail.com'
 on conflict (id) do update set is_admin = true;
+
+-- ── public author identity (usernames + display names) ───────────────────────
+alter table public.profiles add column if not exists username     text;
+alter table public.profiles add column if not exists display_name text;
+create unique index if not exists profiles_username_key on public.profiles (username);
+
+create or replace function public.public_authors(ids uuid[])
+returns table (id uuid, username text, display_name text)
+language sql security definer set search_path = public stable as $$
+  select id, username, display_name from public.profiles where id = any(ids);
+$$;
+
+create or replace function public.set_profile(p_username text, p_display_name text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'not authenticated'; end if;
+  insert into public.profiles (id) values (auth.uid()) on conflict (id) do nothing;
+  update public.profiles
+     set username = nullif(trim(p_username), ''), display_name = nullif(trim(p_display_name), '')
+   where id = auth.uid();
+end $$;
+
+grant execute on function public.public_authors(uuid[]) to anon, authenticated;
+grant execute on function public.set_profile(text, text) to authenticated;
