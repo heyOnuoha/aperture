@@ -8,7 +8,7 @@ import { useRealtimeDiagrams } from "@/hooks/useRealtimeDiagrams";
 
 /** Public designs feed. */
 export const ExploreList: FC = () => {
-  const q = useQuery({ queryKey: ["explore"], queryFn: () => diagramService.listPublic() });
+  const q = useQuery({ queryKey: ["explore"], queryFn: () => diagramService.listPublished() });
   useRealtimeDiagrams([["explore"]]);
 
   if (q.isLoading) return <p className="text-[13px] text-muted">Loading…</p>;

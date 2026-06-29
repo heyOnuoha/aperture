@@ -28,7 +28,8 @@ Name: **diagrams**. Enable **Row Level Security**. Columns:
 | owner       | uuid          | Foreign key → `auth.users.id` (on delete cascade) · not null |
 | title       | text          | default `Untitled` · not null            |
 | data        | jsonb         | not null (holds `{ diagram, overrides }`)|
-| is_public   | bool          | default `false` · not null               |
+| is_public   | bool          | default `false` · not null (readable by link / live-collab) |
+| is_published| bool          | default `false` · not null (listed on Explore — view + clone) |
 | share_id    | text          | **Unique** · not null (the app sets this) |
 | created_at  | timestamptz   | default `now()` (toggle in UI)           |
 | updated_at  | timestamptz   | default `now()` (the app updates it)     |

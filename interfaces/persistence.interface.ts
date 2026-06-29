@@ -14,6 +14,7 @@ export interface IDiagramRecord {
   title: string;
   data: IDiagramData;
   isPublic: boolean;
+  isPublished: boolean;
   shareId: string;
   createdAt: string;
   updatedAt: string;
@@ -24,6 +25,7 @@ export interface IDiagramListItem {
   id: string;
   title: string;
   isPublic: boolean;
+  isPublished: boolean;
   shareId: string;
   updatedAt: string;
 }

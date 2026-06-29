@@ -11,6 +11,7 @@ interface IRow {
   title: string;
   data: unknown;
   is_public: boolean;
+  is_published: boolean;
   share_id: string;
   created_at: string;
   updated_at: string;
@@ -22,6 +23,7 @@ const toRecord = (r: IRow): IDiagramRecord => ({
   title: r.title,
   data: diagramDataSchema.parse(r.data) as IDiagramData,
   isPublic: r.is_public,
+  isPublished: r.is_published,
   shareId: r.share_id,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
@@ -35,24 +37,24 @@ class DiagramService {
     if (!supabase) return [];
     const { data, error } = await supabase
       .from("diagrams")
-      .select("id, title, is_public, share_id, updated_at")
+      .select("id, title, is_public, is_published, share_id, updated_at")
       .order("updated_at", { ascending: false });
     if (error) throw error;
-    return (data ?? []).map((r) => ({ id: r.id, title: r.title, isPublic: r.is_public, shareId: r.share_id, updatedAt: r.updated_at }));
+    return (data ?? []).map((r) => ({ id: r.id, title: r.title, isPublic: r.is_public, isPublished: r.is_published, shareId: r.share_id, updatedAt: r.updated_at }));
   }
 
-  /** Public diagrams across all users, newest first (for the Explore feed). */
-  async listPublic(limit = 60): Promise<IDiagramListItem[]> {
+  /** Designs explicitly published to the Explore feed, newest first. */
+  async listPublished(limit = 60): Promise<IDiagramListItem[]> {
     const supabase = createClient();
     if (!supabase) return [];
     const { data, error } = await supabase
       .from("diagrams")
-      .select("id, title, is_public, share_id, updated_at")
-      .eq("is_public", true)
+      .select("id, title, is_public, is_published, share_id, updated_at")
+      .eq("is_published", true)
       .order("updated_at", { ascending: false })
       .limit(limit);
     if (error) throw error;
-    return (data ?? []).map((r) => ({ id: r.id, title: r.title, isPublic: r.is_public, shareId: r.share_id, updatedAt: r.updated_at }));
+    return (data ?? []).map((r) => ({ id: r.id, title: r.title, isPublic: r.is_public, isPublished: r.is_published, shareId: r.share_id, updatedAt: r.updated_at }));
   }
 
   async get(id: string): Promise<IDiagramRecord> {
@@ -88,13 +90,14 @@ class DiagramService {
     return toRecord(row as IRow);
   }
 
-  async update(id: string, patch: { title?: string; data?: IDiagramData; isPublic?: boolean }): Promise<IDiagramRecord> {
+  async update(id: string, patch: { title?: string; data?: IDiagramData; isPublic?: boolean; isPublished?: boolean }): Promise<IDiagramRecord> {
     const supabase = createClient();
     if (!supabase) throw notConfigured();
     const row: Record<string, unknown> = { updated_at: new Date().toISOString() };
     if (patch.title !== undefined) row.title = patch.title;
     if (patch.data !== undefined) row.data = patch.data;
     if (patch.isPublic !== undefined) row.is_public = patch.isPublic;
+    if (patch.isPublished !== undefined) row.is_published = patch.isPublished;
     const { data, error } = await supabase.from("diagrams").update(row).eq("id", id).select("*").single();
     if (error) throw error;
     return toRecord(data as IRow);
