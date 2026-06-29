@@ -45,8 +45,10 @@ end $$;
 create table if not exists public.profiles (
   id                   uuid primary key references auth.users (id) on delete cascade,
   credits              int  not null default 20,
-  credits_refreshed_on date not null default current_date
+  credits_refreshed_on date not null default current_date,
+  is_admin             boolean not null default false
 );
+alter table public.profiles add column if not exists is_admin boolean not null default false;
 
 alter table public.profiles enable row level security;
 
@@ -85,3 +87,39 @@ end $$;
 
 grant execute on function public.consume_credit(int) to authenticated;
 grant execute on function public.current_credits() to authenticated;
+
+-- ── admin: view all users + grant credits ───────────────────────────────────
+create or replace function public.is_admin()
+returns boolean language sql security definer set search_path = public stable as $$
+  select coalesce((select is_admin from public.profiles where id = auth.uid()), false);
+$$;
+
+create or replace function public.admin_list_users()
+returns table (id uuid, email text, credits int, is_admin boolean, refreshed_on date)
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not authorized'; end if;
+  return query
+    select p.id, u.email::text, p.credits, p.is_admin, p.credits_refreshed_on
+    from public.profiles p join auth.users u on u.id = p.id
+    order by u.created_at desc;
+end $$;
+
+create or replace function public.admin_add_credits(target uuid, amount int)
+returns int language plpgsql security definer set search_path = public as $$
+declare newbal int;
+begin
+  if not public.is_admin() then raise exception 'not authorized'; end if;
+  insert into public.profiles (id) values (target) on conflict (id) do nothing;
+  update public.profiles set credits = greatest(0, credits + amount) where id = target returning credits into newbal;
+  return newbal;
+end $$;
+
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.admin_list_users() to authenticated;
+grant execute on function public.admin_add_credits(uuid, int) to authenticated;
+
+-- make yourself admin (edit the email):
+insert into public.profiles (id, is_admin)
+select id, true from auth.users where email = 'favouronu@gmail.com'
+on conflict (id) do update set is_admin = true;

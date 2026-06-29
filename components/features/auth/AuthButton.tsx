@@ -5,11 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authService } from "@/services/auth.service";
 import { useUser } from "@/hooks/useUser";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 /** Header auth control: a sign-in link when signed out, an avatar menu when in. */
 export const AuthButton: FC = () => {
   const router = useRouter();
   const { user, loading } = useUser();
+  const admin = useIsAdmin();
   const [open, setOpen] = useState(false);
 
   if (loading) return <span className="h-[30px] w-[30px] animate-blink rounded-full bg-line" />;
@@ -47,6 +49,11 @@ export const AuthButton: FC = () => {
           <Link href="/profile" onClick={() => setOpen(false)} className="block rounded-lg px-2.5 py-2 text-[13px] text-ink-soft hover:bg-paper-2">
             Profile
           </Link>
+          {admin.data && (
+            <Link href="/admin" onClick={() => setOpen(false)} className="block rounded-lg px-2.5 py-2 text-[13px] font-semibold text-accent-ink hover:bg-paper-2">
+              Admin
+            </Link>
+          )}
           <button onClick={signOut} className="block w-full rounded-lg px-2.5 py-2 text-left text-[13px] text-danger hover:bg-danger-soft">
             Sign out
           </button>
