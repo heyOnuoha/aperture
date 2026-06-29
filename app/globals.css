@@ -71,7 +71,36 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-rise,
-  .animate-blink {
+  .animate-blink,
+  .animate-float,
+  .animate-shimmer,
+  .animate-glowPulse,
+  .animate-drawIn,
+  .animate-bounceSoft,
+  .animate-gradientShift,
+  .animate-flow {
     animation: none !important;
   }
+}
+
+/* Animated gradient text helper for the hero headline accent */
+.text-gradient-accent {
+  background: linear-gradient(
+    100deg,
+    rgb(var(--accent-ink)),
+    rgb(var(--accent)),
+    rgb(var(--accent-ink))
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Soft entrance for hero edges */
+.edge-draw {
+  stroke-dasharray: 300;
+  stroke-dashoffset: 300;
+  animation: drawIn 1.1s cubic-bezier(.16,1,.3,1) forwards;
 }

@@ -43,16 +43,54 @@ const config: Config = {
         mono: ["var(--font-mono)", "monospace"],
       },
       keyframes: {
-        rise: { from: { opacity: "0", transform: "translateY(6px)" } },
+        rise: {
+          from: { opacity: "0", transform: "translateY(14px) scale(.98)" },
+          to: { opacity: "1", transform: "translateY(0) scale(1)" },
+        },
         blink: { "0%,100%": { opacity: "0.3" }, "50%": { opacity: "1" } },
         flow: { to: { strokeDashoffset: "-24" } },
-        popIn: { "0%": { opacity: "0", transform: "scale(.8)" }, "100%": { opacity: "1", transform: "scale(1)" } },
+        popIn: {
+          "0%": { opacity: "0", transform: "scale(.7) translateY(8px)" },
+          "60%": { opacity: "1", transform: "scale(1.04) translateY(-2px)" },
+          "100%": { opacity: "1", transform: "scale(1) translateY(0)" },
+        },
+        float: {
+          "0%,100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-6px)" },
+        },
+        shimmer: {
+          "0%": { backgroundPosition: "200% center" },
+          "100%": { backgroundPosition: "-200% center" },
+        },
+        glowPulse: {
+          "0%,100%": { opacity: "0.4", transform: "scale(1)" },
+          "50%": { opacity: "0.8", transform: "scale(1.08)" },
+        },
+        drawIn: {
+          "0%": { strokeDashoffset: "300", opacity: "0" },
+          "20%": { opacity: "1" },
+          "100%": { strokeDashoffset: "0", opacity: "1" },
+        },
+        bounceSoft: {
+          "0%,100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(4px)" },
+        },
+        gradientShift: {
+          "0%,100%": { backgroundPosition: "0% 50%" },
+          "50%": { backgroundPosition: "100% 50%" },
+        },
       },
       animation: {
-        rise: "rise .35s ease backwards",
+        rise: "rise .6s cubic-bezier(.16,1,.3,1) backwards",
         blink: "blink 1s infinite",
         flow: "flow .8s linear infinite",
-        popIn: "popIn .5s cubic-bezier(.2,.8,.2,1) backwards",
+        popIn: "popIn .6s cubic-bezier(.2,.8,.2,1) backwards",
+        float: "float 4s ease-in-out infinite",
+        shimmer: "shimmer 3s linear infinite",
+        glowPulse: "glowPulse 2s ease-in-out infinite",
+        drawIn: "drawIn 1.2s ease forwards",
+        bounceSoft: "bounceSoft 1.8s ease-in-out infinite",
+        gradientShift: "gradientShift 6s ease infinite",
       },
     },
   },

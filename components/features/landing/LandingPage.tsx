@@ -12,7 +12,7 @@ const FEATURES: { glyph: string; title: string; body: string }[] = [
   { glyph: "↗", title: "Export to Prompt", body: "Hand the whole system to any LLM as a precise, copy-paste prompt to keep building elsewhere." },
 ];
 
-/** 
+/**
  *  pill CTAs, and draggable node "stickers" floating in selection frames. */
 export const LandingPage: FC = () => (
   <div className="min-h-screen bg-paper-2 text-ink">
@@ -32,39 +32,56 @@ export const LandingPage: FC = () => (
       />
       {/* soft lavender wash */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_0%,rgb(var(--accent)/0.12),transparent_70%)]" />
+      {/* animated aurora glow */}
+      <div
+        className="animate-glowPulse pointer-events-none absolute left-1/2 top-1/3 h-[400px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+        style={{ background: "radial-gradient(circle, rgb(var(--accent) / 0.08), transparent 70%)" }}
+      />
 
       {/* the interactive node canvas sits behind the centered copy */}
       <HeroCanvas />
 
-      <div className="relative z-10 mx-auto flex min-h-[80vh] max-w-3xl flex-col justify-center py-16 text-center">
-        <div className="animate-rise mb-5 flex flex-col items-center gap-2.5" style={{ animationDelay: "0s" }}>
-          <LowPolyLogo size={62} />
+      <div className="relative z-10 mx-auto flex min-h-[88vh] max-w-3xl flex-col justify-center py-20 text-center">
+
+        <div className="animate-rise mb-5 flex flex-col items-center gap-2.5" style={{ animationDelay: ".06s" }}>
+          <LowPolyLogo size={62} className="animate-float" />
           <span className="font-display text-2xl font-bold tracking-tight">Aperture</span>
           <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-accent-ink">Architecture, by conversation</p>
         </div>
-        <h1 className="animate-rise font-serif text-5xl font-semibold leading-[1.02] tracking-tight sm:text-7xl" style={{ animationDelay: ".08s" }}>
+        <h1 className="animate-rise font-serif text-5xl font-semibold leading-[1.02] tracking-tight sm:text-7xl" style={{ animationDelay: ".12s" }}>
           Design systems,
           <br />
-          <span className="italic text-accent-ink">just by describing them.</span>
+          <span className="text-gradient-accent animate-gradientShift italic">just by describing them.</span>
         </h1>
-        <p className="animate-rise mx-auto mt-7 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-lg" style={{ animationDelay: ".16s" }}>
-          Aperture is an AI studio for system design. Describe what you&apos;re building — it lays out
+        <p className="animate-rise mx-auto mt-7 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-lg" style={{ animationDelay: ".2s" }}>
+          Aperture is an AI studio for system design. Describe what you're building — it lays out
           a clean, layered diagram, tracks a live design map, and builds a runnable prototype.
         </p>
 
-        <div className="animate-rise mt-9 flex flex-wrap items-center justify-center gap-3" style={{ animationDelay: ".24s" }}>
-          <Link href="/studio" className="rounded-full bg-ink px-6 py-3 text-[14px] font-bold text-paper-2 hover:brightness-110">
-            Open Studio
+        <div className="animate-rise mt-9 flex flex-wrap items-center justify-center gap-3" style={{ animationDelay: ".28s" }}>
+          <Link
+            href="/studio"
+            className="group relative overflow-hidden rounded-full bg-ink px-7 py-3.5 text-[14px] font-bold text-paper-2 shadow-lg shadow-ink/20 transition-all hover:shadow-xl hover:shadow-ink/30 hover:brightness-110"
+          >
+            <span className="relative z-10">Open Studio</span>
+            <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
           </Link>
-          <Link href="/studio" className="rounded-full border border-line-3 bg-card px-6 py-3 text-[14px] font-semibold text-ink hover:bg-surface">
+          <Link
+            href="/studio"
+            className="rounded-full border border-line-3 bg-card/80 px-6 py-3.5 text-[14px] font-semibold text-ink backdrop-blur-sm transition-all hover:border-accent/40 hover:bg-surface hover:shadow-md"
+          >
             Start designing
           </Link>
-          <Link href="/login" className="rounded-full border border-line-3 bg-card px-6 py-3 text-[14px] font-semibold text-ink hover:bg-surface">
+          <Link
+            href="/login"
+            className="rounded-full border border-line-3 bg-card/80 px-6 py-3.5 text-[14px] font-semibold text-ink backdrop-blur-sm transition-all hover:border-accent/40 hover:bg-surface hover:shadow-md"
+          >
             Sign in
           </Link>
         </div>
-        <p className="animate-rise mt-5 text-[12.5px] text-faint" style={{ animationDelay: ".32s" }}>
-          No account needed — sign in only to save your work. Grab a node and drag it. →
+        <p className="animate-rise mt-6 flex items-center justify-center gap-1.5 text-[12.5px] text-faint" style={{ animationDelay: ".36s" }}>
+          <span className="animate-bounceSoft">→</span>
+          No account needed — sign in only to save your work. Grab a node and drag it.
         </p>
       </div>
     </section>
