@@ -47,9 +47,10 @@ in the policy's USING / WITH CHECK fields):
 | update own        | UPDATE  | authenticated            | `auth.uid() = owner` (both)   |
 | delete own        | DELETE  | authenticated            | `auth.uid() = owner`          |
 
-## 4. Enable Realtime for the table
-Database → **Replication** → `supabase_realtime` → toggle **diagrams** on.
-(That's what powers the live "My diagrams"/Explore lists and shared-view updates.
-Realtime respects RLS, so viewers only receive changes they're allowed to read.)
+## 4. (Optional) Realtime — live updates
+The app works fully **without** this; it only adds live cross-tab/user refresh of
+the My-diagrams / Explore / shared views. Realtime is included on the **free tier**.
+`schema.sql` already tries to enable it; or do it by hand: Database → **Replication**
+→ `supabase_realtime` → toggle **diagrams** on. (Realtime respects RLS.)
 
 That's it — sign up, design, **Save**, and **Share**.

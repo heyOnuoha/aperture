@@ -29,9 +29,10 @@ create policy "insert own"  on public.diagrams for insert to authenticated      
 create policy "update own"  on public.diagrams for update to authenticated        using (auth.uid() = owner) with check (auth.uid() = owner);
 create policy "delete own"  on public.diagrams for delete to authenticated        using (auth.uid() = owner);
 
--- Realtime (live My-diagrams / Explore / shared views). Safe if already added.
+-- Realtime is OPTIONAL — it only adds live cross-tab/user updates. The app works
+-- without it. This is swallowed if unavailable so setup never fails.
 do $$
 begin
   alter publication supabase_realtime add table public.diagrams;
-exception when duplicate_object then null;
+exception when others then null;
 end $$;
