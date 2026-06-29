@@ -1,20 +1,23 @@
 "use client";
 
 import { FC, useState } from "react";
+import Link from "next/link";
 import { useUser } from "@/hooks/useUser";
 import { useDiagramStore } from "@/store/diagramStore";
 import { diagramService } from "@/services/diagram.service";
 
-/** Toggle a saved diagram public + copy its share link / embed snippet. */
+/** Share control. Always visible when there's a diagram; guides the user to sign
+ *  in / save first, then offers the public toggle + share link / embed snippet. */
 export const ShareButton: FC = () => {
   const { user } = useUser();
+  const hasNodes = useDiagramStore((s) => !!s.diagram?.nodes.length);
   const currentId = useDiagramStore((s) => s.currentId);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [share, setShare] = useState<{ shareId: string; isPublic: boolean } | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
-  if (!user || !currentId) return null;
+  if (!hasNodes) return null;
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const link = share ? `${origin}/s/${share.shareId}` : "";
@@ -22,7 +25,7 @@ export const ShareButton: FC = () => {
 
   const start = async () => {
     setOpen(true);
-    if (share || !currentId) return;
+    if (!user || !currentId || share) return;
     setBusy(true);
     try {
       const rec = await diagramService.get(currentId);
@@ -64,28 +67,33 @@ export const ShareButton: FC = () => {
             <button onClick={() => setOpen(false)} className="text-faint hover:text-ink">✕</button>
           </div>
 
-          <label className="flex items-center justify-between rounded-lg border border-line bg-surface px-3 py-2.5">
-            <span className="text-[13px] text-ink-soft">Anyone with the link can view</span>
-            <button
-              onClick={togglePublic}
-              disabled={busy}
-              className={`relative h-[22px] w-[38px] rounded-full transition ${share?.isPublic ? "bg-accent" : "bg-line-3"}`}
-              aria-pressed={share?.isPublic ?? false}
-            >
-              <span className={`absolute top-[3px] h-4 w-4 rounded-full bg-white transition-all ${share?.isPublic ? "left-[19px]" : "left-[3px]"}`} />
-            </button>
-          </label>
+          {!user ? (
+            <p className="text-[13px] leading-snug text-ink-soft">
+              <Link href="/login" className="font-semibold text-accent-ink hover:underline">Sign in</Link> and save your design to get a shareable link.
+            </p>
+          ) : !currentId ? (
+            <p className="text-[13px] leading-snug text-ink-soft">Save this design first (the <b>Save</b> button) — then you can publish a public link and embed.</p>
+          ) : (
+            <>
+              <label className="flex items-center justify-between rounded-lg border border-line bg-surface px-3 py-2.5">
+                <span className="text-[13px] text-ink-soft">Anyone with the link can view</span>
+                <button onClick={togglePublic} disabled={busy} className={`relative h-[22px] w-[38px] rounded-full transition ${share?.isPublic ? "bg-accent" : "bg-line-3"}`} aria-pressed={share?.isPublic ?? false}>
+                  <span className={`absolute top-[3px] h-4 w-4 rounded-full bg-white transition-all ${share?.isPublic ? "left-[19px]" : "left-[3px]"}`} />
+                </button>
+              </label>
 
-          {share?.isPublic && (
-            <div className="mt-3 flex flex-col gap-2">
-              <div className="flex items-center gap-1.5">
-                <input readOnly value={link} className="min-w-0 flex-1 rounded-lg border border-line-3 bg-surface px-2.5 py-2 font-mono text-[11px] text-ink-soft" />
-                <button onClick={() => copy(link, "link")} className="rounded-lg bg-ink px-2.5 py-2 text-[12px] font-bold text-paper-2">{copied === "link" ? "✓" : "Copy"}</button>
-              </div>
-              <button onClick={() => copy(embed, "embed")} className="self-start text-[12px] font-semibold text-accent-ink hover:underline">
-                {copied === "embed" ? "Embed copied ✓" : "Copy embed snippet"}
-              </button>
-            </div>
+              {share?.isPublic && (
+                <div className="mt-3 flex flex-col gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <input readOnly value={link} className="min-w-0 flex-1 rounded-lg border border-line-3 bg-surface px-2.5 py-2 font-mono text-[11px] text-ink-soft" />
+                    <button onClick={() => copy(link, "link")} className="rounded-lg bg-ink px-2.5 py-2 text-[12px] font-bold text-paper-2">{copied === "link" ? "✓" : "Copy"}</button>
+                  </div>
+                  <button onClick={() => copy(embed, "embed")} className="self-start text-[12px] font-semibold text-accent-ink hover:underline">
+                    {copied === "embed" ? "Embed copied ✓" : "Copy embed snippet"}
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       )}

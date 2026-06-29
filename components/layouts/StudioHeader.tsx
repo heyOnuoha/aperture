@@ -1,12 +1,14 @@
 "use client";
 
-import { FC } from "react";
+import { FC, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { AuthButton } from "@/components/features/auth/AuthButton";
 import { SaveButton } from "@/components/features/diagrams/SaveButton";
 import { ShareButton } from "@/components/features/diagrams/ShareButton";
+import { DesignTitle } from "@/components/features/diagrams/DesignTitle";
+import { OpenDesignsModal } from "@/components/modals/OpenDesignsModal";
 import { useDiagramStore } from "@/store/diagramStore";
 import { useStudioStore } from "@/store/studioStore";
 
@@ -26,21 +28,25 @@ const ShutterMark: FC = () => (
 export const StudioHeader: FC<IStudioHeaderProps> = ({ onBuildApp }) => {
   const count = useDiagramStore((s) => s.diagram?.nodes.length ?? 0);
   const { appCode, appBuilding, setAppView } = useStudioStore();
+  const [openDesigns, setOpenDesigns] = useState(false);
 
   return (
     <header className="flex flex-shrink-0 items-center justify-between border-b border-line bg-surface px-[18px] py-[11px]">
-      <div className="flex items-center gap-2.5">
+      <div className="flex min-w-0 items-center gap-2.5">
         <ShutterMark />
-        <div>
-          <div className="font-display text-[17px] font-bold tracking-tight">Aperture</div>
-          <div className="font-mono text-[10.5px] text-faint">{count}/50 components</div>
-        </div>
-        <Link href="/explore" className="ml-2 rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-ink-soft hover:text-ink">
+        <div className="font-display text-[17px] font-bold tracking-tight">Aperture</div>
+        <Link href="/explore" className="rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-ink-soft hover:text-ink">
           Explore
         </Link>
+        <div className="mx-1 h-5 w-px bg-line" />
+        <button onClick={() => setOpenDesigns(true)} className="rounded-[9px] px-2.5 py-1.5 text-[12.5px] font-semibold text-ink-soft hover:bg-paper-2 hover:text-ink">
+          Open
+        </button>
+        <DesignTitle />
       </div>
 
       <div className="flex items-center gap-2">
+        {openDesigns && <OpenDesignsModal onClose={() => setOpenDesigns(false)} />}
         <ShareButton />
         <SaveButton />
         <ThemeToggle />
