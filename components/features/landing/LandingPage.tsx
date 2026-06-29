@@ -2,6 +2,7 @@ import { FC } from "react";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { HeroCanvas } from "./HeroCanvas";
+import { LowPolyLogo } from "./LowPolyLogo";
 import { MissionEmblem } from "./MissionEmblem";
 
 const FEATURES: { glyph: string; title: string; body: string }[] = [
@@ -36,9 +37,11 @@ export const LandingPage: FC = () => (
       <HeroCanvas />
 
       <div className="relative z-10 mx-auto flex min-h-[80vh] max-w-3xl flex-col justify-center py-16 text-center">
-        <p className="animate-rise mb-5 font-mono text-[11px] uppercase tracking-[0.3em] text-accent-ink" style={{ animationDelay: "0s" }}>
-          Architecture, by conversation
-        </p>
+        <div className="animate-rise mb-5 flex flex-col items-center gap-2.5" style={{ animationDelay: "0s" }}>
+          <LowPolyLogo size={62} />
+          <span className="font-display text-2xl font-bold tracking-tight">Aperture</span>
+          <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-accent-ink">Architecture, by conversation</p>
+        </div>
         <h1 className="animate-rise font-serif text-5xl font-semibold leading-[1.02] tracking-tight sm:text-7xl" style={{ animationDelay: ".08s" }}>
           Design systems,
           <br />
@@ -56,7 +59,7 @@ export const LandingPage: FC = () => (
           <Link href="/studio" className="rounded-full border border-line-3 bg-card px-6 py-3 text-[14px] font-semibold text-ink hover:bg-surface">
             Start designing
           </Link>
-          <Link href="/studio" className="rounded-full border border-line-3 bg-card px-6 py-3 text-[14px] font-semibold text-ink hover:bg-surface">
+          <Link href="/login" className="rounded-full border border-line-3 bg-card px-6 py-3 text-[14px] font-semibold text-ink hover:bg-surface">
             Sign in
           </Link>
         </div>
