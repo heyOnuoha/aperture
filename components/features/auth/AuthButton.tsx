@@ -41,8 +41,11 @@ export const AuthButton: FC = () => {
       {open && (
         <div className="absolute right-0 top-[36px] z-50 w-52 rounded-xl border border-line bg-card p-1.5 shadow-[0_8px_28px_rgba(40,30,80,.18)]">
           <div className="truncate px-2.5 py-1.5 font-mono text-[11px] text-faint">{user.email}</div>
-          <Link href="/studio" onClick={() => setOpen(false)} className="block rounded-lg px-2.5 py-2 text-[13px] text-ink-soft hover:bg-paper-2">
-            Studio
+          <Link href="/diagrams" onClick={() => setOpen(false)} className="block rounded-lg px-2.5 py-2 text-[13px] text-ink-soft hover:bg-paper-2">
+            My diagrams
+          </Link>
+          <Link href="/profile" onClick={() => setOpen(false)} className="block rounded-lg px-2.5 py-2 text-[13px] text-ink-soft hover:bg-paper-2">
+            Profile
           </Link>
           <button onClick={signOut} className="block w-full rounded-lg px-2.5 py-2 text-left text-[13px] text-danger hover:bg-danger-soft">
             Sign out

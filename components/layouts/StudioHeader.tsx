@@ -4,6 +4,7 @@ import { FC } from "react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { AuthButton } from "@/components/features/auth/AuthButton";
+import { SaveButton } from "@/components/features/diagrams/SaveButton";
 import { useDiagramStore } from "@/store/diagramStore";
 import { useStudioStore } from "@/store/studioStore";
 
@@ -35,6 +36,7 @@ export const StudioHeader: FC<IStudioHeaderProps> = ({ onBuildApp }) => {
       </div>
 
       <div className="flex items-center gap-2">
+        <SaveButton />
         <ThemeToggle />
         <button
           onClick={onBuildApp}

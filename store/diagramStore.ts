@@ -12,11 +12,18 @@ interface IDiagramState {
   heights: Record<string, number>;
   selected: string | null;
   manualCounter: number;
+  /** Id + title of the saved diagram currently loaded (null = unsaved/new). */
+  currentId: string | null;
+  title: string;
 }
 
 interface IDiagramActions {
   /** Replace the diagram from an agent result, preserving overrides for surviving ids. */
   applyAgentResult: (next: IDiagram) => void;
+  /** Load a persisted diagram (replaces diagram + overrides; resets measured heights). */
+  loadDiagram: (diagram: IDiagram, overrides: Record<string, IPoint>, id: string, title: string) => void;
+  /** Track the saved-row identity after a save. */
+  setSaved: (id: string, title: string) => void;
   updateNode: (id: string, patch: Partial<IDiagramNode>) => void;
   deleteNode: (id: string) => void;
   addManualNode: (at: IPoint, fromId: string) => string;
@@ -34,6 +41,8 @@ export const useDiagramStore = create<IDiagramState & IDiagramActions>((set) => 
   heights: {},
   selected: null,
   manualCounter: 0,
+  currentId: null,
+  title: "Untitled",
 
   applyAgentResult: (next) =>
     set((s) => {
@@ -44,6 +53,11 @@ export const useDiagramStore = create<IDiagramState & IDiagramActions>((set) => 
       });
       return { diagram: next, overrides, selected: null };
     }),
+
+  loadDiagram: (diagram, overrides, id, title) =>
+    set({ diagram, overrides, heights: {}, selected: null, currentId: id, title }),
+
+  setSaved: (currentId, title) => set({ currentId, title }),
 
   updateNode: (id, patch) =>
     set((s) =>
