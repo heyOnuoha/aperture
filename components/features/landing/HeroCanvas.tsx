@@ -9,27 +9,24 @@ import { NODE_W } from "@/lib/constants";
 import { NodeCard } from "@/components/features/canvas/NodeCard";
 
 const W = NODE_W;
-const SIDES: Side[] = ["top", "right", "bottom", "left"];
 
 const NODES: IDiagramNode[] = [
-  { id: "client", label: "Client", type: "client", desc: "Web & mobile users", tags: ["users"] },
-  { id: "gateway", label: "API Gateway", type: "gateway", desc: "Routes & rate-limits traffic", tags: ["edge", "auth"] },
+  { id: "client", label: "Client", type: "client", desc: "Web & mobile users", tags: ["web"] },
+  { id: "cdn", label: "Edge CDN", type: "cdn", desc: "Caches hot responses", tags: ["cdn"] },
+  { id: "gateway", label: "API Gateway", type: "gateway", desc: "Routes & rate-limits traffic", tags: ["edge"] },
+  { id: "queue", label: "Event Queue", type: "queue", desc: "Buffers async events", tags: ["kafka"] },
   { id: "db", label: "Postgres", type: "database", desc: "Primary relational store", tags: ["postgres"] },
   { id: "cache", label: "Redis", type: "cache", desc: "Hot-key cache for reads", tags: ["redis"] },
 ];
+// nodes framed AROUND the centered hero text (left column + right column)
 const ANCHOR: Record<string, IPoint> = {
-  client: { x: 0.0, y: 0.04 },
-  gateway: { x: 0.54, y: 0.0 },
-  db: { x: 0.56, y: 0.54 },
-  cache: { x: 0.0, y: 0.62 },
+  client: { x: 0.04, y: 0.06 }, cdn: { x: 0.0, y: 0.45 }, gateway: { x: 0.06, y: 0.85 },
+  queue: { x: 0.96, y: 0.06 }, db: { x: 1.0, y: 0.45 }, cache: { x: 0.94, y: 0.85 },
 };
-
-const IDX: Record<string, number> = Object.fromEntries(NODES.map((n, i) => [n.id, i]));
+const SIDE: Record<string, "L" | "R"> = Object.fromEntries(NODES.map((n) => [n.id, ANCHOR[n.id].x < 0.5 ? "L" : "R"]));
+const LEFT = NODES.filter((n) => SIDE[n.id] === "L").map((n) => n.id);
+const RIGHT = NODES.filter((n) => SIDE[n.id] === "R").map((n) => n.id);
 const HEIGHT: Record<string, number> = Object.fromEntries(NODES.map((n) => [n.id, estimateH(n)]));
-const GHOSTS = [
-  { name: "Ada", color: "#14a89a", px: 0.6, py: 0.5 },
-  { name: "Lin", color: "#d6469b", px: 2.3, py: 1.7 },
-];
 
 const port = (p: IPoint, side: Side, h: number): IPort => {
   switch (side) {
@@ -44,46 +41,69 @@ const sidesFor = (a: IPoint, b: IPoint): [Side, Side] => {
   if (Math.abs(dx) >= Math.abs(dy) * 0.7) return dx >= 0 ? ["right", "left"] : ["left", "right"];
   return dy >= 0 ? ["bottom", "top"] : ["top", "bottom"];
 };
-const drift = (i: number, t: number): IPoint => ({ x: 4 * Math.sin(t * 0.8 + i * 1.7), y: 5 * Math.cos(t * 0.66 + i * 1.7) });
+const lerp = (a: IPoint, b: IPoint, t: number): IPoint => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+const pick = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
+const rng = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
 
-interface ISpring { x: number; y: number; vx: number; vy: number }
-interface IDraw { fromId: string; side: Side; cursor: IPoint }
+type Actor = "A" | "B";
+interface Step {
+  actor: Actor;
+  kind: "move" | "nudge" | "highlight" | "connect" | "disconnect" | "wait";
+  dur: number;
+  toId?: string; node?: string; delta?: IPoint;
+  from?: string; to?: string; side?: Side; edge?: [string, string];
+  t0?: number; c0?: IPoint; base?: IPoint;
+}
+const GHOST: Record<Actor, { name: string; color: string }> = {
+  A: { name: "Ada", color: "#14a89a" },
+  B: { name: "Lin", color: "#d6469b" },
+};
 
-/** Live hero canvas: the studio's real NodeCard, draggable in selection frames,
- *  with no wires by default — pull from a port to connect two — plus idle drift
- *  and drifting ghost collaborator cursors. */
+/** Self-playing hero: two "collaborator" cursors (A works the left nodes, B the
+ *  right) each move to a node, nudge it, highlight it, and draw a connector to a
+ *  nearby node; old connectors get removed to keep it lively. Nodes stay framed
+ *  around the centered hero text. */
 export function HeroCanvas() {
   const wrap = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const [pos, setPos] = useState<Record<string, IPoint>>({});
-  const [edges, setEdges] = useState<[string, string][]>([]);
-  const [hover, setHover] = useState<string | null>(null);
-  const [drawing, setDrawing] = useState<IDraw | null>(null);
   const [ready, setReady] = useState(false);
+  const [edges, setEdges] = useState<[string, string][]>([]);
   const [, setTick] = useState(0);
 
-  const posRef = useRef(pos); posRef.current = pos;
+  const pos = useRef<Record<string, IPoint>>({});
+  const cur = useRef<Record<Actor, IPoint>>({ A: { x: 0, y: 0 }, B: { x: 0, y: 0 } });
+  const draw = useRef<Record<Actor, { from: string; side: Side; cursor: IPoint } | null>>({ A: null, B: null });
+  const hi = useRef<Record<Actor, string | null>>({ A: null, B: null });
+  const agents = useRef<Record<Actor, { queue: Step[]; qi: number }>>({ A: { queue: [], qi: 0 }, B: { queue: [], qi: 0 } });
   const edgesRef = useRef(edges); edgesRef.current = edges;
-  const drawingRef = useRef(drawing); drawingRef.current = drawing;
-  const tRef = useRef(0);
   const rectRef = useRef<DOMRect | null>(null);
-  const springs = useRef<Record<string, ISpring>>({});
   const drag = useRef<{ id: string; dx: number; dy: number } | null>(null);
 
-  const render = (id: string): IPoint => {
-    const b = posRef.current[id];
-    if (drag.current?.id === id) return b;
-    const d = drift(IDX[id], tRef.current);
-    return { x: b.x + d.x, y: b.y + d.y };
+  const center = (id: string): IPoint => ({ x: pos.current[id].x + W / 2, y: pos.current[id].y + HEIGHT[id] / 2 });
+  const clampSide = (id: string, p: IPoint): IPoint => {
+    const band = 74;
+    const x = SIDE[id] === "L" ? Math.max(0, Math.min(p.x, band)) : Math.max(size.w - W - band, Math.min(p.x, size.w - W));
+    return { x, y: Math.max(0, Math.min(p.y, size.h - HEIGHT[id])) };
   };
-  const nodeAt = (pt: IPoint, except: string): string | null => {
-    for (const n of NODES) {
-      if (n.id === except || !posRef.current[n.id]) continue;
-      const p = render(n.id);
-      if (pt.x >= p.x && pt.x <= p.x + W && pt.y >= p.y && pt.y <= p.y + HEIGHT[n.id]) return n.id;
-    }
-    return null;
+
+  // user drag (coexists with the auto-demo; the script skips a node you're holding)
+  const onDown = (e: RPointerEvent<HTMLDivElement>, id: string) => {
+    e.preventDefault();
+    const r = wrap.current!.getBoundingClientRect();
+    rectRef.current = r;
+    drag.current = { id, dx: e.clientX - (r.left + pos.current[id].x), dy: e.clientY - (r.top + pos.current[id].y) };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
   };
+  const onMove = (e: RPointerEvent<HTMLDivElement>) => {
+    const d = drag.current, r = rectRef.current;
+    if (!d || !r) return;
+    pos.current[d.id] = {
+      x: Math.max(0, Math.min(e.clientX - r.left - d.dx, size.w - W)),
+      y: Math.max(0, Math.min(e.clientY - r.top - d.dy, size.h - HEIGHT[d.id])),
+    };
+  };
+  const onUp = (e: RPointerEvent<HTMLDivElement>) => { drag.current = null; e.currentTarget.releasePointerCapture?.(e.pointerId); };
 
   useLayoutEffect(() => {
     const el = wrap.current;
@@ -91,12 +111,10 @@ export function HeroCanvas() {
     const measure = () => {
       const w = el.clientWidth, h = el.clientHeight;
       setSize({ w, h });
-      setPos((cur) => {
-        if (Object.keys(cur).length) return cur;
-        const next: Record<string, IPoint> = {};
-        NODES.forEach((n) => { next[n.id] = { x: ANCHOR[n.id].x * (w - W), y: ANCHOR[n.id].y * (h - HEIGHT[n.id]) }; });
-        return next;
-      });
+      if (!Object.keys(pos.current).length) {
+        NODES.forEach((n) => { pos.current[n.id] = { x: ANCHOR[n.id].x * (w - W), y: ANCHOR[n.id].y * (h - HEIGHT[n.id]) }; });
+        cur.current = { A: { x: w * 0.18, y: h * 0.4 }, B: { x: w * 0.78, y: h * 0.55 } };
+      }
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -105,90 +123,79 @@ export function HeroCanvas() {
     return () => { ro.disconnect(); cancelAnimationFrame(id); };
   }, []);
 
+  const buildScript = (actor: Actor): Step[] => {
+    const pool = actor === "A" ? LEFT : RIGHT;
+    const X = pick(pool);
+    const Y = NODES.map((n) => n.id)
+      .filter((id) => id !== X && !edgesRef.current.some(([f, t]) => f === X && t === id))
+      .map((id) => ({ id, d: Math.hypot(center(id).x - center(X).x, center(id).y - center(X).y) }))
+      .sort((a, b) => a.d - b.d)[0]?.id;
+    const steps: Step[] = [];
+    if (edgesRef.current.length >= 4 && edgesRef.current[0]) steps.push({ actor, kind: "disconnect", edge: edgesRef.current[0], dur: rng(650, 850) });
+    steps.push({ actor, kind: "move", toId: X, dur: rng(700, 1000) });
+    steps.push({ actor, kind: "nudge", node: X, delta: { x: (Math.random() - 0.5) * 26, y: (Math.random() - 0.5) * 22 }, dur: rng(420, 560) });
+    steps.push({ actor, kind: "highlight", node: X, dur: rng(420, 600) });
+    if (Y) steps.push({ actor, kind: "connect", from: X, to: Y, side: sidesFor(center(X), center(Y))[0], dur: rng(750, 1000) });
+    steps.push({ actor, kind: "wait", dur: rng(200, 450) });
+    return steps;
+  };
+
   useEffect(() => {
+    if (!ready) return;
     let raf = 0;
-    const K = 0.18, D = 0.72;
-    const loop = (now: number) => {
-      tRef.current = now / 1000;
-      if (Object.keys(posRef.current).length) {
-        const sp = springs.current;
-        edgesRef.current.forEach(([f, t], i) => {
-          const a = render(f), b = render(t);
-          const [s1, s2] = sidesFor(a, b);
-          const p1 = port(a, s1, HEIGHT[f]), p2 = port(b, s2, HEIGHT[t]);
-          const gx = (p1.x + p2.x) / 2, gy = (p1.y + p2.y) / 2;
-          const key = `${f}-${t}-${i}`;
-          let s = sp[key];
-          if (!s) { s = { x: gx, y: gy, vx: 0, vy: 0 }; sp[key] = s; }
-          s.vx = (s.vx + (gx - s.x) * K) * D;
-          s.vy = (s.vy + (gy - s.y) * K) * D;
-          s.x += s.vx; s.y += s.vy;
-        });
-        setTick((n) => (n + 1) % 1e6);
+    const step = (actor: Actor, now: number) => {
+      const ag = agents.current[actor];
+      if (ag.qi >= ag.queue.length) { ag.queue = buildScript(actor); ag.qi = 0; hi.current[actor] = null; }
+      const s = ag.queue[ag.qi];
+      if (!s) return;
+      if (s.t0 == null) {
+        s.t0 = now;
+        s.c0 = { ...cur.current[actor] };
+        if (s.kind === "nudge" && s.node) s.base = { ...pos.current[s.node] };
+        if (s.kind === "highlight" && s.node) hi.current[actor] = s.node;
       }
-      raf = requestAnimationFrame(loop);
+      const p = ease(Math.min((now - s.t0) / s.dur, 1));
+      if (s.kind === "move" && s.toId) cur.current[actor] = lerp(s.c0!, center(s.toId), p);
+      else if (s.kind === "nudge" && s.node && s.base && s.delta) {
+        if (drag.current?.id !== s.node) pos.current[s.node] = clampSide(s.node, { x: s.base.x + s.delta.x * p, y: s.base.y + s.delta.y * p });
+        cur.current[actor] = center(s.node);
+      } else if (s.kind === "connect" && s.from && s.to && s.side) {
+        cur.current[actor] = lerp(s.c0!, center(s.to), p);
+        draw.current[actor] = { from: s.from, side: s.side, cursor: cur.current[actor] };
+      } else if (s.kind === "disconnect" && s.edge) {
+        cur.current[actor] = lerp(s.c0!, lerp(center(s.edge[0]), center(s.edge[1]), 0.5), p);
+      }
+      if (now - s.t0 >= s.dur) {
+        if (s.kind === "connect" && s.from && s.to) {
+          const f = s.from, t = s.to;
+          setEdges((es) => (es.some(([a, b]) => a === f && b === t) ? es : [...es, [f, t]]));
+          draw.current[actor] = null;
+        } else if (s.kind === "disconnect" && s.edge) {
+          const [f, t] = s.edge;
+          setEdges((es) => es.filter(([a, b]) => !(a === f && b === t)));
+        }
+        ag.qi += 1;
+      }
     };
-    raf = requestAnimationFrame(loop);
+    const tick = (now: number) => {
+      step("A", now);
+      step("B", now);
+      setTick((n) => (n + 1) % 1e6);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const onDown = (e: RPointerEvent<HTMLDivElement>, id: string) => {
-    e.preventDefault();
-    const r = wrap.current!.getBoundingClientRect();
-    rectRef.current = r;
-    const p = render(id);
-    drag.current = { id, dx: e.clientX - (r.left + p.x), dy: e.clientY - (r.top + p.y) };
-    setPos((cur) => ({ ...cur, [id]: p }));
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-  };
-  const onMove = (e: RPointerEvent<HTMLDivElement>) => {
-    const d = drag.current, r = rectRef.current;
-    if (!d || !r) return;
-    const x = Math.max(0, Math.min(e.clientX - r.left - d.dx, size.w - W));
-    const y = Math.max(0, Math.min(e.clientY - r.top - d.dy, size.h - HEIGHT[d.id]));
-    setPos((cur) => ({ ...cur, [d.id]: { x, y } }));
-  };
-  const onUp = (e: RPointerEvent<HTMLDivElement>) => { drag.current = null; e.currentTarget.releasePointerCapture?.(e.pointerId); };
-
-  const startDraw = (e: RPointerEvent<HTMLDivElement>, id: string, side: Side) => {
-    e.stopPropagation(); e.preventDefault();
-    const r = wrap.current!.getBoundingClientRect();
-    rectRef.current = r;
-    setDrawing({ fromId: id, side, cursor: { x: e.clientX - r.left, y: e.clientY - r.top } });
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-  };
-  const drawMove = (e: RPointerEvent<HTMLDivElement>) => {
-    const r = rectRef.current;
-    if (!drawingRef.current || !r) return;
-    setDrawing((d) => (d ? { ...d, cursor: { x: e.clientX - r.left, y: e.clientY - r.top } } : d));
-  };
-  const drawUp = (e: RPointerEvent<HTMLDivElement>) => {
-    const d = drawingRef.current;
-    if (d) {
-      const target = nodeAt(d.cursor, d.fromId);
-      if (target) setEdges((es) => (es.some(([f, t]) => f === d.fromId && t === target) ? es : [...es, [d.fromId, target]]));
-    }
-    setDrawing(null);
-    e.currentTarget.releasePointerCapture?.(e.pointerId);
-  };
-
-  const ghostAt = (g: typeof GHOSTS[number]) => ({
-    x: (0.5 + 0.34 * Math.sin(tRef.current * 0.45 + g.px)) * size.w,
-    y: (0.5 + 0.3 * Math.cos(tRef.current * 0.4 + g.py)) * size.h,
-  });
+  }, [ready]);
 
   return (
     <div ref={wrap} className="absolute inset-0">
       <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible transition-opacity duration-700" style={{ opacity: ready ? 1 : 0 }}>
         {ready && edges.map(([f, t], i) => {
-          if (!pos[f] || !pos[t]) return null;
-          const a = render(f), b = render(t);
-          const [s1, s2] = sidesFor(a, b);
-          const p1 = port(a, s1, HEIGHT[f]), p2 = port(b, s2, HEIGHT[t]);
-          const s = springs.current[`${f}-${t}-${i}`];
-          const gx = (p1.x + p2.x) / 2, gy = (p1.y + p2.y) / 2;
-          const dpath = bezierPath(p1, p2, s ? s.x - gx : 0, s ? s.y - gy : 0);
+          if (!pos.current[f] || !pos.current[t]) return null;
+          const [s1, s2] = sidesFor(center(f), center(t));
+          const p1 = port(pos.current[f], s1, HEIGHT[f]), p2 = port(pos.current[t], s2, HEIGHT[t]);
+          const dpath = bezierPath(p1, p2);
           return (
             <g key={i}>
               <path d={dpath} fill="none" stroke="rgb(var(--edge) / 0.4)" strokeWidth={1.5} strokeLinecap="round" />
@@ -196,55 +203,40 @@ export function HeroCanvas() {
             </g>
           );
         })}
-        {drawing && pos[drawing.fromId] && (() => {
-          const p1 = port(render(drawing.fromId), drawing.side, HEIGHT[drawing.fromId]);
-          const p2: IPort = { x: drawing.cursor.x, y: drawing.cursor.y, nx: -p1.nx, ny: -p1.ny };
-          return <path d={bezierPath(p1, p2)} fill="none" stroke="rgb(var(--accent))" strokeWidth={1.5} strokeLinecap="round" strokeDasharray="3 5" />;
-        })()}
+        {(["A", "B"] as Actor[]).map((actor) => {
+          const d = draw.current[actor];
+          if (!d || !pos.current[d.from]) return null;
+          const p1 = port(pos.current[d.from], d.side, HEIGHT[d.from]);
+          const p2: IPort = { x: d.cursor.x, y: d.cursor.y, nx: -p1.nx, ny: -p1.ny };
+          return <path key={actor} d={bezierPath(p1, p2)} fill="none" stroke="rgb(var(--accent))" strokeWidth={1.5} strokeLinecap="round" strokeDasharray="3 5" />;
+        })}
       </svg>
 
-      {NODES.map((n, i) => {
-        if (!pos[n.id]) return null;
-        const p = render(n.id);
-        const h = HEIGHT[n.id];
-        const on = hover === n.id || drawing?.fromId === n.id;
-        const localPort: Record<Side, { x: number; y: number }> = {
-          top: { x: W / 2, y: 0 }, right: { x: W, y: h / 2 }, bottom: { x: W / 2, y: h }, left: { x: 0, y: h / 2 },
-        };
+      {NODES.map((n) => {
+        if (!pos.current[n.id]) return null;
+        const p = pos.current[n.id];
+        const on = hi.current.A === n.id || hi.current.B === n.id;
         return (
           <div
             key={n.id}
-            className="animate-popIn absolute touch-none select-none"
-            style={{ left: p.x, top: p.y, width: W, height: h, animationDelay: `${0.15 + i * 0.08}s` }}
-            onPointerEnter={() => setHover(n.id)}
-            onPointerLeave={() => setHover((hh) => (hh === n.id ? null : hh))}
+            className="animate-popIn absolute cursor-grab touch-none transition-[filter] duration-300 active:cursor-grabbing"
+            style={{ left: p.x, top: p.y, width: W, filter: on ? "drop-shadow(0 0 12px rgb(var(--accent) / 0.6))" : "none" }}
             onPointerDown={(e) => onDown(e, n.id)}
             onPointerMove={onMove}
             onPointerUp={onUp}
             onPointerCancel={onUp}
           >
             <NodeCard node={n} selected={on} onPointerDown={() => {}} onDoubleClick={() => {}} />
-
-            {on && SIDES.map((side) => (
-              <div
-                key={side}
-                className="absolute z-10 h-3 w-3 -translate-x-1/2 -translate-y-1/2 cursor-crosshair rounded-full border-2 border-accent bg-card transition-transform hover:scale-125"
-                style={{ left: localPort[side].x, top: localPort[side].y }}
-                onPointerDown={(e) => startDraw(e, n.id, side)}
-                onPointerMove={drawMove}
-                onPointerUp={drawUp}
-                onPointerCancel={drawUp}
-              />
-            ))}
           </div>
         );
       })}
 
-      {ready && size.w > 0 && GHOSTS.map((g) => {
-        const c = ghostAt(g);
+      {ready && (["A", "B"] as Actor[]).map((a) => {
+        const c = cur.current[a];
+        const g = GHOST[a];
         return (
-          <div key={g.name} className="pointer-events-none absolute z-20 flex items-center gap-1" style={{ left: c.x, top: c.y }}>
-            <svg width="16" height="16" viewBox="0 0 16 16" style={{ filter: "drop-shadow(0 1px 2px rgba(0,0,0,.25))" }}>
+          <div key={a} className="pointer-events-none absolute z-20 flex items-center gap-1" style={{ left: c.x, top: c.y }}>
+            <svg width="18" height="18" viewBox="0 0 16 16" style={{ filter: "drop-shadow(0 1px 2px rgba(0,0,0,.3))" }}>
               <path d="M1 1 L1 12 L4.5 8.5 L7 14 L9 13 L6.5 7.5 L11 7 Z" fill={g.color} stroke="#fff" strokeWidth="1" />
             </svg>
             <span className="rounded-md px-1.5 py-0.5 text-[10px] font-bold text-white" style={{ background: g.color }}>{g.name}</span>

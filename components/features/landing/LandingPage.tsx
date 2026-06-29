@@ -11,26 +11,11 @@ const FEATURES: { glyph: string; title: string; body: string }[] = [
   { glyph: "↗", title: "Export to Prompt", body: "Hand the whole system to any LLM as a precise, copy-paste prompt to keep building elsewhere." },
 ];
 
-/** Airy, editorial landing in the spirit of avnac.design: a big serif headline,
+/** 
  *  pill CTAs, and draggable node "stickers" floating in selection frames. */
 export const LandingPage: FC = () => (
   <div className="min-h-screen bg-paper-2 text-ink">
-    {/* nav */}
-    <header className="relative z-20 flex items-center justify-between px-5 py-4 sm:px-8">
-      <div className="flex items-center gap-2.5">
-        <MissionEmblem size={32} />
-        <span className="font-display text-[17px] font-bold tracking-tight">Aperture</span>
-      </div>
-      <nav className="flex items-center gap-2">
-        <ThemeToggle />
-        <Link href="/studio" className="hidden rounded-full px-4 py-2 text-[13px] font-semibold text-ink-soft hover:text-ink sm:block">
-          Sign in
-        </Link>
-        <Link href="/studio" className="rounded-full bg-ink px-4 py-2 text-[13px] font-bold text-paper-2 hover:brightness-110">
-          Open Studio
-        </Link>
-      </nav>
-    </header>
+    <ThemeToggle className="fixed right-4 top-4 z-40" />
 
     {/* hero — a live, draggable canvas behind the copy */}
     <section className="relative overflow-hidden px-5 sm:px-8">
