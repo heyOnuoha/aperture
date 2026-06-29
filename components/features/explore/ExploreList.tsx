@@ -4,10 +4,12 @@ import { FC } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { diagramService } from "@/services/diagram.service";
+import { useRealtimeDiagrams } from "@/hooks/useRealtimeDiagrams";
 
 /** Public designs feed. */
 export const ExploreList: FC = () => {
   const q = useQuery({ queryKey: ["explore"], queryFn: () => diagramService.listPublic() });
+  useRealtimeDiagrams([["explore"]]);
 
   if (q.isLoading) return <p className="text-[13px] text-muted">Loading…</p>;
   if (q.error) return <p className="text-[13px] text-danger">Couldn&apos;t load the feed.</p>;

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { diagramService } from "@/services/diagram.service";
+import { useRealtimeDiagrams } from "@/hooks/useRealtimeDiagrams";
 import { useDiagramStore } from "@/store/diagramStore";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { LowPolyLogo } from "@/components/features/landing/LowPolyLogo";
@@ -15,6 +16,7 @@ export const SharedView: FC<{ shareId: string }> = ({ shareId }) => {
   const router = useRouter();
   const loadDiagram = useDiagramStore((s) => s.loadDiagram);
   const q = useQuery({ queryKey: ["share", shareId], queryFn: () => diagramService.getByShareId(shareId) });
+  useRealtimeDiagrams([["share", shareId]]);
 
   const fork = () => {
     if (!q.data) return;

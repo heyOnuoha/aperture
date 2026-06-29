@@ -4,6 +4,7 @@ import { FC, useEffect } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useUser } from "@/hooks/useUser";
+import { useRealtimeDiagrams } from "@/hooks/useRealtimeDiagrams";
 import { useDiagramStore } from "@/store/diagramStore";
 import { diagramService } from "@/services/diagram.service";
 
@@ -20,6 +21,7 @@ export const OpenDesignsModal: FC<{ onClose: () => void }> = ({ onClose }) => {
   }, [onClose]);
 
   const list = useQuery({ queryKey: ["diagrams"], queryFn: () => diagramService.list(), enabled: !!user });
+  useRealtimeDiagrams([["diagrams"]]);
   const del = useMutation({
     mutationFn: (id: string) => diagramService.remove(id),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["diagrams"] }),

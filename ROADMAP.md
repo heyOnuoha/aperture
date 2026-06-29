@@ -31,7 +31,7 @@ Bézier (`Canvas.tsx`, `lib/geometry.ts`) are not touched.
 - Email + password login/signup (Google OAuth a later add). Auth optional; anonymous studio access
   preserved. Auth state in the header.
 
-## Phase 3 — Persistence + Profile  ✅ done (run `supabase/migrations/0001_init.sql`)
+## Phase 3 — Persistence + Profile  ✅ done (set up via Supabase dashboard — see `supabase/SETUP.md`)
 - `diagrams` table (owner, title, `data jsonb`, `is_public`, `share_id`, timestamps) + RLS + Zod
   schema for stored shape + `diagram.service`.
 - Save / "My diagrams" list; load back into `diagramStore`.

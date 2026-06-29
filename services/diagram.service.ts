@@ -77,9 +77,11 @@ class DiagramService {
     if (!supabase) throw notConfigured();
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) throw new Error("Sign in to save your design.");
+    // share_id generated app-side so the table needs no SQL default/trigger
+    const shareId = crypto.randomUUID().replace(/-/g, "");
     const { data: row, error } = await supabase
       .from("diagrams")
-      .insert({ owner: auth.user.id, title, data })
+      .insert({ owner: auth.user.id, title, data, share_id: shareId })
       .select("*")
       .single();
     if (error) throw error;
@@ -89,7 +91,7 @@ class DiagramService {
   async update(id: string, patch: { title?: string; data?: IDiagramData; isPublic?: boolean }): Promise<IDiagramRecord> {
     const supabase = createClient();
     if (!supabase) throw notConfigured();
-    const row: Record<string, unknown> = {};
+    const row: Record<string, unknown> = { updated_at: new Date().toISOString() };
     if (patch.title !== undefined) row.title = patch.title;
     if (patch.data !== undefined) row.data = patch.data;
     if (patch.isPublic !== undefined) row.is_public = patch.isPublic;
