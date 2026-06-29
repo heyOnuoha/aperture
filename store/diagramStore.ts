@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { IPoint } from "@/interfaces/common.interface";
 import { IDiagram } from "@/interfaces/diagram.interface";
-import { IDiagramEdge, IDiagramNode } from "@/interfaces/node.interface";
+import { IDiagramEdge, IDiagramNode, NodeType } from "@/interfaces/node.interface";
 import { GRID } from "@/lib/constants";
 
 interface IDiagramState {
@@ -31,6 +31,8 @@ interface IDiagramActions {
   updateNode: (id: string, patch: Partial<IDiagramNode>) => void;
   deleteNode: (id: string) => void;
   addManualNode: (at: IPoint, fromId: string) => string;
+  /** Add a standalone node of a chosen type at a position (manual palette). */
+  createNode: (type: NodeType, at: IPoint) => string;
   addEdge: (edge: IDiagramEdge) => void;
   removeEdge: (from: string, to: string) => void;
   setOverride: (id: string, p: IPoint) => void;
@@ -122,6 +124,32 @@ export const useDiagramStore = create<IDiagramState & IDiagramActions>((set) => 
           nodes: [...base.nodes, node],
           edges: [...base.edges, { from: fromId, to: id, label: "" }],
         },
+      };
+    });
+    return id;
+  },
+
+  createNode: (type, at) => {
+    const id = `n${Date.now().toString(36)}`;
+    set((s) => {
+      const node: IDiagramNode = {
+        id,
+        label: type.charAt(0).toUpperCase() + type.slice(1),
+        type,
+        desc: "",
+        tags: [],
+        tier: 99,
+        unconfigured: true,
+      };
+      const snapped: IPoint = {
+        x: Math.round((at.x - 94) / GRID) * GRID,
+        y: Math.round((at.y - 33) / GRID) * GRID,
+      };
+      const base: IDiagram = s.diagram ?? { nodes: [], edges: [] };
+      return {
+        selected: id,
+        overrides: { ...s.overrides, [id]: snapped },
+        diagram: { ...base, nodes: [...base.nodes, node], edges: base.edges },
       };
     });
     return id;

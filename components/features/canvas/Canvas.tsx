@@ -12,7 +12,8 @@ import {
 } from "react";
 import { IPoint } from "@/interfaces/common.interface";
 import { ISpring, IDrawingState, Side } from "@/interfaces/canvas.interface";
-import { FO_PAD, GRID, NODE_W, styleFor } from "@/lib/constants";
+import { NodeType } from "@/interfaces/node.interface";
+import { FO_PAD, GRID, NODE_W, styleFor, TYPE_KEYS } from "@/lib/constants";
 import { autoSides, bezierPath, ekey, PORTS, SIDES } from "@/lib/geometry";
 import { cn } from "@/lib/utils";
 import { useNodeGeometry } from "@/hooks/useNodeGeometry";
@@ -29,7 +30,7 @@ export function Canvas({ onDetailChange, onExportPrompt }: ICanvasProps) {
   const { nodes, edges, pos, hOf, dir } = useNodeGeometry();
   const { view, detail, setView, setDir, setDetail } = useViewStore();
   const selected = useDiagramStore((s) => s.selected);
-  const { setSelected, setOverride, clearOverrides, addManualNode, addEdge, updateNode, setHeights } =
+  const { setSelected, setOverride, clearOverrides, addManualNode, createNode, addEdge, updateNode, setHeights } =
     useDiagramStore();
 
   const [hover, setHover] = useState<string | null>(null);
@@ -201,6 +202,13 @@ export function Canvas({ onDetailChange, onExportPrompt }: ICanvasProps) {
 
   const tidy = () => { clearOverrides(); springs.current = {}; setTimeout(fit, 60); };
   const flipDir = () => { setDir(dir === "LR" ? "TB" : "LR"); clearOverrides(); springs.current = {}; };
+  const addShape = (type: NodeType) => {
+    const r = wrapRef.current?.getBoundingClientRect();
+    if (!r) return;
+    const jx = (Math.random() - 0.5) * 120, jy = (Math.random() - 0.5) * 120;
+    const id = createNode(type, toWorld(r.left + r.width / 2 + jx, r.top + r.height / 2 + jy));
+    setTimeout(() => setEditing(id), 0);
+  };
   const exportSVG = () => {
     const svg = wrapRef.current?.querySelector("svg");
     if (!svg) return;
@@ -343,6 +351,25 @@ export function Canvas({ onDetailChange, onExportPrompt }: ICanvasProps) {
           <div className="mt-1 text-[13px] text-faint">Describe a system, or drag a node&apos;s port to add components by hand</div>
         </div>
       )}
+
+      {/* shape palette — add any component type by hand */}
+      <div data-ui className="absolute left-3 top-1/2 flex max-h-[78vh] -translate-y-1/2 flex-col gap-0.5 overflow-y-auto rounded-[13px] border border-line bg-card p-1.5 shadow-[0_4px_18px_rgba(60,50,20,.08)]">
+        <div className="px-1 pb-1 pt-0.5 text-center font-mono text-[8.5px] uppercase tracking-[0.08em] text-faint">Add</div>
+        {TYPE_KEYS.map((t) => {
+          const st = styleFor(t);
+          return (
+            <button
+              key={t}
+              title={`Add ${t}`}
+              onClick={() => addShape(t)}
+              className="flex h-8 w-8 items-center justify-center rounded-[9px] text-[15px] transition hover:scale-110"
+              style={{ background: st.chip, color: st.c }}
+            >
+              {st.glyph}
+            </button>
+          );
+        })}
+      </div>
 
       {/* bottom toolbar */}
       {!!nodes.length && (
