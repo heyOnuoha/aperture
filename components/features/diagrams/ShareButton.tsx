@@ -76,7 +76,7 @@ export const ShareButton: FC = () => {
           ) : (
             <>
               <label className="flex items-center justify-between rounded-lg border border-line bg-surface px-3 py-2.5">
-                <span className="text-[13px] text-ink-soft">Anyone with the link can view</span>
+                <span className="text-[13px] text-ink-soft">Anyone with the link can view &amp; edit live</span>
                 <button onClick={togglePublic} disabled={busy} className={`relative h-[22px] w-[38px] rounded-full transition ${share?.isPublic ? "bg-accent" : "bg-line-3"}`} aria-pressed={share?.isPublic ?? false}>
                   <span className={`absolute top-[3px] h-4 w-4 rounded-full bg-white transition-all ${share?.isPublic ? "left-[19px]" : "left-[3px]"}`} />
                 </button>
