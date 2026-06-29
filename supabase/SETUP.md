@@ -12,7 +12,14 @@ NEXT_PUBLIC_SUPABASE_URL=...      # Project URL
 NEXT_PUBLIC_SUPABASE_ANON_KEY=... # anon public key
 ```
 
-## 2. Create the `diagrams` table (Table Editor → New table)
+## 2. Create the schema
+
+**Fastest:** SQL Editor → paste [`supabase/schema.sql`](./schema.sql) → Run. Done
+(table + RLS + indexes + Realtime). Skip to step 4 to confirm Realtime is on.
+
+Prefer no SQL? Do it by hand in the Table Editor instead:
+
+### `diagrams` table (Table Editor → New table)
 Name: **diagrams**. Enable **Row Level Security**. Columns:
 
 | column      | type          | default / notes                          |
