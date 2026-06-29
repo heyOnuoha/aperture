@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { diagramService } from "@/services/diagram.service";
 import { authorName, profileService } from "@/services/profile.service";
 import { useRealtimeDiagrams } from "@/hooks/useRealtimeDiagrams";
+import { useUser } from "@/hooks/useUser";
 import { useDiagramStore } from "@/store/diagramStore";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Avatar } from "@/components/ui/Avatar";
@@ -16,16 +17,18 @@ import { ReadOnlyCanvas } from "./ReadOnlyCanvas";
 /** Community detail page: view a published / shared design, then clone (remix). */
 export const SharedView: FC<{ shareId: string }> = ({ shareId }) => {
   const router = useRouter();
+  const { user } = useUser();
   const loadDiagram = useDiagramStore((s) => s.loadDiagram);
   const q = useQuery({ queryKey: ["share", shareId], queryFn: () => diagramService.getByShareId(shareId) });
   useRealtimeDiagrams([["share", shareId]]);
 
   const owner = q.data?.owner;
+  const isOwner = !!user && !!owner && user.id === owner;
   const authors = useQuery({ queryKey: ["authors", owner], queryFn: () => profileService.getAuthors([owner!]), enabled: !!owner });
   const name = authorName(owner ? authors.data?.[owner] : null);
 
   const clone = () => {
-    if (!q.data) return;
+    if (!q.data || isOwner) return;
     loadDiagram(q.data.data.diagram, q.data.data.overrides ?? {}, "", `${q.data.title} (copy)`);
     router.push("/studio");
   };
@@ -34,20 +37,24 @@ export const SharedView: FC<{ shareId: string }> = ({ shareId }) => {
 
   return (
     <div className="min-h-screen bg-paper-2 text-ink">
-      <header className="flex items-center justify-between border-b border-line bg-surface px-5 py-3">
-        <Link href="/explore" className="flex items-center gap-2 text-ink-soft hover:text-ink">
-          <LowPolyLogo size={22} />
-          <span className="font-display text-[14px] font-bold tracking-tight">Explore</span>
-        </Link>
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <button onClick={clone} disabled={!q.data} className="rounded-full bg-ink px-5 py-2 text-[13px] font-bold text-paper-2 hover:brightness-110 disabled:opacity-50">
-            ⎘ Remix
-          </button>
+      <div className="mx-auto max-w-5xl px-5 py-8 sm:px-8">
+        <div className="mb-8 flex items-center justify-between">
+          <Link href="/explore" className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-soft hover:text-ink">
+            <LowPolyLogo size={20} /> <span>← Explore</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <button
+              onClick={clone}
+              disabled={!q.data || isOwner}
+              title={isOwner ? "You can't remix your own design" : "Remix into Studio"}
+              className="rounded-full bg-ink px-5 py-2 text-[13px] font-bold text-paper-2 hover:brightness-110 disabled:opacity-40"
+            >
+              {isOwner ? "Your design" : "⎘ Remix"}
+            </button>
+          </div>
         </div>
-      </header>
 
-      <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
         {q.isLoading && <p className="text-[13px] text-muted">Loading…</p>}
         {q.error && <p className="text-[13px] text-danger">This design isn&apos;t available (it may be private).</p>}
         {q.data && (
@@ -80,8 +87,8 @@ export const SharedView: FC<{ shareId: string }> = ({ shareId }) => {
                 <div className="mt-5 font-mono text-[11px] text-faint">
                   {q.data.data.diagram.nodes.length} components · {q.data.data.diagram.edges.length} connections
                 </div>
-                <button onClick={clone} className="mt-5 w-full rounded-full bg-gradient-to-br from-accent to-accent-ink px-5 py-2.5 text-[13px] font-bold text-white hover:brightness-110">
-                  Remix into Studio
+                <button onClick={clone} disabled={isOwner} className="mt-5 w-full rounded-full bg-gradient-to-br from-accent to-accent-ink px-5 py-2.5 text-[13px] font-bold text-white hover:brightness-110 disabled:opacity-40">
+                  {isOwner ? "This is your design" : "Remix into Studio"}
                 </button>
               </aside>
             </div>
