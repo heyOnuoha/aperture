@@ -17,7 +17,16 @@ async function request(mode: AgentMode, system: string, content: string): Promis
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ mode, system, content }),
   });
-  if (!res.ok) throw new Error(`agent request failed (${res.status})`);
+  if (!res.ok) {
+    let message = `agent request failed (${res.status})`;
+    try {
+      const e = (await res.json()) as { error?: string };
+      if (e?.error) message = e.error;
+    } catch {
+      /* non-JSON error */
+    }
+    throw new Error(message);
+  }
   const data = (await res.json()) as { text?: string };
   if (!data.text) throw new Error("empty agent response");
   return data.text;

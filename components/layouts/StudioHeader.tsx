@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { AuthButton } from "@/components/features/auth/AuthButton";
 import { SaveButton } from "@/components/features/diagrams/SaveButton";
 import { ShareButton } from "@/components/features/diagrams/ShareButton";
+import { CreditsPill } from "@/components/features/diagrams/CreditsPill";
 import { DesignTitle } from "@/components/features/diagrams/DesignTitle";
 import { OpenDesignsModal } from "@/components/modals/OpenDesignsModal";
 import { useDiagramStore } from "@/store/diagramStore";
@@ -65,6 +66,7 @@ export const StudioHeader: FC<IStudioHeaderProps> = ({ onBuildApp }) => {
         <span className="rounded-[20px] border border-line bg-card px-2.5 py-[5px] font-mono text-[11px] text-ink-soft">
           <span className="text-accent">✦</span> Sonnet 4.6
         </span>
+        <CreditsPill />
         <AuthButton />
       </div>
     </header>
