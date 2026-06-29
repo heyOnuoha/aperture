@@ -18,10 +18,10 @@ const NODES: IDiagramNode[] = [
   { id: "db", label: "Postgres", type: "database", desc: "Primary relational store", tags: ["postgres"] },
   { id: "cache", label: "Redis", type: "cache", desc: "Hot-key cache for reads", tags: ["redis"] },
 ];
-// nodes framed AROUND the centered hero text (left column + right column)
+// nodes scattered closer-in around the centered hero text (left + right of it)
 const ANCHOR: Record<string, IPoint> = {
-  client: { x: 0.04, y: 0.06 }, cdn: { x: 0.0, y: 0.45 }, gateway: { x: 0.06, y: 0.85 },
-  queue: { x: 0.96, y: 0.06 }, db: { x: 1.0, y: 0.45 }, cache: { x: 0.94, y: 0.85 },
+  client: { x: 0.12, y: 0.1 }, cdn: { x: 0.05, y: 0.44 }, gateway: { x: 0.16, y: 0.78 },
+  queue: { x: 0.84, y: 0.12 }, db: { x: 0.93, y: 0.48 }, cache: { x: 0.8, y: 0.8 },
 };
 const SIDE: Record<string, "L" | "R"> = Object.fromEntries(NODES.map((n) => [n.id, ANCHOR[n.id].x < 0.5 ? "L" : "R"]));
 const LEFT = NODES.filter((n) => SIDE[n.id] === "L").map((n) => n.id);
@@ -81,11 +81,10 @@ export function HeroCanvas() {
   const drag = useRef<{ id: string; dx: number; dy: number } | null>(null);
 
   const center = (id: string): IPoint => ({ x: pos.current[id].x + W / 2, y: pos.current[id].y + HEIGHT[id] / 2 });
-  const clampSide = (id: string, p: IPoint): IPoint => {
-    const band = 74;
-    const x = SIDE[id] === "L" ? Math.max(0, Math.min(p.x, band)) : Math.max(size.w - W - band, Math.min(p.x, size.w - W));
-    return { x, y: Math.max(0, Math.min(p.y, size.h - HEIGHT[id])) };
-  };
+  const clampSide = (id: string, p: IPoint): IPoint => ({
+    x: Math.max(0, Math.min(p.x, size.w - W)),
+    y: Math.max(0, Math.min(p.y, size.h - HEIGHT[id])),
+  });
 
   // user drag (coexists with the auto-demo; the script skips a node you're holding)
   const onDown = (e: RPointerEvent<HTMLDivElement>, id: string) => {
@@ -112,7 +111,13 @@ export function HeroCanvas() {
       const w = el.clientWidth, h = el.clientHeight;
       setSize({ w, h });
       if (!Object.keys(pos.current).length) {
-        NODES.forEach((n) => { pos.current[n.id] = { x: ANCHOR[n.id].x * (w - W), y: ANCHOR[n.id].y * (h - HEIGHT[n.id]) }; });
+        const jit = () => (Math.random() - 0.5) * 44; // organic scatter
+        NODES.forEach((n) => {
+          pos.current[n.id] = {
+            x: Math.max(0, Math.min(ANCHOR[n.id].x * (w - W) + jit(), w - W)),
+            y: Math.max(0, Math.min(ANCHOR[n.id].y * (h - HEIGHT[n.id]) + jit(), h - HEIGHT[n.id])),
+          };
+        });
         cur.current = { A: { x: w * 0.18, y: h * 0.4 }, B: { x: w * 0.78, y: h * 0.55 } };
       }
     };
